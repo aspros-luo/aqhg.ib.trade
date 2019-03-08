@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="OrderRefundStatus.cs" />
+    <Compile Remove="TradeStatus.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AQHG.WL.Domain.ValueObjects" Version="1.3.6" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="4.3.0" />
+  </ItemGroup>
+
+</Project>

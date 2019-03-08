@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RawRabbit.Enrichers.MessageContext.Subscribe" Version="99.3.0.2" />
+    <PackageReference Include="RawRabbit.Operations.MessageSequence" Version="99.3.0.2" />
+    <PackageReference Include="RawRabbit.Operations.Request" Version="99.3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Application.DTOs\AQHG.IB.Trade.Application.DTOs.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Infrastructure\AQHG.IB.Trade.Infrastructure.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Repository.Interfaces\AQHG.IB.Trade.Repository.Interfaces.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.ServiceAgent\AQHG.IB.Trade.ServiceAgent.csproj" />
+  </ItemGroup>
+
+</Project>

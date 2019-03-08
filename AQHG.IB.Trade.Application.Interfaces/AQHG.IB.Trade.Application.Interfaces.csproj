@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AQHG.Domain.ValueObjects" Version="1.0.5" />
+    <PackageReference Include="AQHG.Infrastructure.Common.Core" Version="1.2.6" />
+    <PackageReference Include="AQHG.WL.DTOs" Version="1.7.0" />
+    <PackageReference Include="AQHG.WL.MessageModels" Version="1.9.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Application.DTOs\AQHG.IB.Trade.Application.DTOs.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.ValueObjects\AQHG.IB.Trade.Domain.ValueObjects.csproj" />
+  </ItemGroup>
+
+</Project>

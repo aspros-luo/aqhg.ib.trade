@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AQHG.Framework.Domain.Core" Version="1.0.1" />
+    <PackageReference Include="AQHG.Infrastructure.Interfaces.Core" Version="1.3.4" />
+    <PackageReference Include="AQHG.Infrastructure.Repository.Core" Version="1.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain\AQHG.IB.Trade.Domain.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Infrastructure\AQHG.IB.Trade.Infrastructure.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Repository.Interfaces\AQHG.IB.Trade.Repository.Interfaces.csproj" />
+  </ItemGroup>
+
+</Project>

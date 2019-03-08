@@ -1,0 +1,30 @@
+﻿{
+  "Username": "charles", //guest 只能在本地登录
+  "Password": "123456",
+  "VirtualHost": "/",
+  "Port": 5672,
+  "Hostnames": [ "10.9.2.247" ],
+  "RequestTimeout": "00:00:10",
+  "PublishConfirmTimeout": "00:00:01",
+  "RecoveryInterval": "00:00:10",
+  "PersistentDeliveryMode": true,
+  "AutoCloseConnection": true,
+  "AutomaticRecovery": true,
+  "TopologyRecovery": true,
+  "Exchange": {
+    "Durable": true,
+    "AutoDelete": true,
+    "Type": "Topic"
+  },
+  "Queue": {
+    "AutoDelete": true,
+    "Durable": true,
+    "Exclusive": false
+  },
+  "PrePublish": {
+    "Host": "10.9.2.247",
+    "Port": 27017,
+    "DataBase": "PrePublish",
+    "Collection": "PrePublish"
+  }
+}

@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="microsoft.aspnetcore.http.abstractions" Version="1.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.DomainServices\AQHG.IB.Trade.Domain.DomainServices.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.Events\AQHG.IB.Trade.Domain.Events.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain\AQHG.IB.Trade.Domain.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Repository.Interfaces\AQHG.IB.Trade.Repository.Interfaces.csproj" />
+  </ItemGroup>
+
+</Project>

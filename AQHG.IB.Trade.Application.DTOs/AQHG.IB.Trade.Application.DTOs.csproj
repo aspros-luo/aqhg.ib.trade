@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="aqhg.wl.Domain.ValueObjects" Version="1.3.6" />
+    <PackageReference Include="AQHG.WL.DTOs" Version="1.7.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="9.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.ValueObjects\AQHG.IB.Trade.Domain.ValueObjects.csproj" />
+  </ItemGroup>
+
+</Project>

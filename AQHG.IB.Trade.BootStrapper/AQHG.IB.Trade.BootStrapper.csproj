@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard1.6</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AQHG.Infrastructure.Core" Version="1.3.5" />
+    <PackageReference Include="AQHG.Infrastructure.Interfaces.Core" Version="1.3.4" />
+    <PackageReference Include="automapper" Version="5.2.0" />
+    <PackageReference Include="MySQL.Data.EntityFrameworkCore" Version="6.10.1-beta" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AQHG.IB.Trade.Application.Interfaces\AQHG.IB.Trade.Application.Interfaces.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Application.Services\AQHG.IB.Trade.Application.Services.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.DomainServices\AQHG.IB.Trade.Domain.DomainServices.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.EventHandlers\AQHG.IB.Trade.Domain.EventHandlers.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain.Events\AQHG.IB.Trade.Domain.Events.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Domain\AQHG.IB.Trade.Domain.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Infrastructure\AQHG.IB.Trade.Infrastructure.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Query.Interfaces\AQHG.IB.Trade.Query.Interfaces.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Query.Sevices\AQHG.IB.Trade.Query.Sevices.csproj" />
+    <ProjectReference Include="..\AQHG.IB.Trade.Repository\AQHG.IB.Trade.Repository.csproj" />
+  </ItemGroup>
+
+</Project>
