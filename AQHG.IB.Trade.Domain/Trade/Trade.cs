@@ -1,5 +1,4 @@
 ﻿using AQHG.Framework.Domain.Core;
-using AQHG.IB.Trade.Domain.ValueObjects.FirstOrderModel;
 using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
@@ -9,7 +8,6 @@ using AQHG.WL.Log.MessageModels;
 using AQHG.WL.Logistics.MessageModels;
 using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
 using RawRabbit;
 using RawRabbit.Enrichers.MessageContext.Context;
 using RawRabbit.Operations.MessageSequence;
@@ -58,17 +56,7 @@ namespace AQHG.IB.Trade.Domain.Trade
                 TotalFee += x.TotalFee;
                 Payment += x.Payment;
             });
-
-            //添加交易首单特性
-            Feature = JsonConvert.SerializeObject(new FirstOrderModel()
-            {
-                AllCommission =
-                    orders.Where(o => !string.IsNullOrEmpty(o.Feature))
-                        .Sum(o => JsonConvert.DeserializeObject<FirstOrderModel>(o.Feature).AllCommission),
-
-                FirstOrder = orders.Where(o => !string.IsNullOrEmpty(o.Feature)).Any(t => JsonConvert.DeserializeObject<FirstOrderModel>(t.Feature).FirstOrder)
-            });
-
+            
             HasTaxFee = TaxFee != 0;
             HasPostFee = true;
             PostFee = 0;

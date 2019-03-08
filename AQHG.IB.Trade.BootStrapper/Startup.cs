@@ -9,7 +9,6 @@ using AQHG.IB.Trade.Domain.DomainEvents;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Domain.EventHandlers;
 using AQHG.IB.Trade.Domain.Events;
-using AQHG.IB.Trade.Domain.ValueObjects.FirstOrderModel;
 using AQHG.IB.Trade.Infrastructure;
 using AQHG.IB.Trade.Query.Interfaces;
 using AQHG.IB.Trade.Query.Sevices;
@@ -26,7 +25,6 @@ using AQHG.WL.Trade.DTOs;
 using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
 using MySQL.Data.EntityFrameworkCore.Extensions;
-using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.BootStrapper
 {
@@ -96,7 +94,6 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<ItemDTO, BuildItem>()
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()));
-                //------------------------
 
                 cfg.CreateMap<PostItemTradeWithSplitDTO, ItemTradeDTO>()
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()));
@@ -109,8 +106,6 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
                 cfg.CreateMap<Domain.Trade.Trade, TradeDetailSellerDTO>()
@@ -121,29 +116,21 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderSellerDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDetailSellerDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
                 cfg.CreateMap<Domain.Trade.Trade, TradeDTO>()
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.TradeStatus, opt => opt.MapFrom(src => src.Status))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     .AfterMap((src, dest) => dest.Status = src.GetTradeStatus());
 
                 cfg.CreateMap<Domain.Trade.Trade, TradeDetailDTO>()
@@ -156,28 +143,20 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     
                     .ForMember(dest => dest.StoreName, opt => opt.MapFrom(src => $"爱琴嗨购{src.StoreId}号仓"))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
                     .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
                     
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     .AfterMap((src, dest) => dest.OrderOperate = src.GetOrderOperate());
 
                 cfg.CreateMap<Domain.Order, OrderDetailDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature)? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0 ))
                     .AfterMap((src, dest) => dest.OrderOperate = src.GetOrderOperate());
 
                 cfg.CreateMap<Domain.Order, OrderSimpleDTO>()
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
-                    .ForMember(dest => dest.IsFirstOrder, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) && JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).FirstOrder))
-                    .ForMember(dest => dest.AllFirstOrderCommission, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Feature) ? JsonConvert.DeserializeObject<FirstOrderModel>(src.Feature).AllCommission : 0))
                     ;
 
 

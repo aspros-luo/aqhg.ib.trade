@@ -1,17 +1,11 @@
 ﻿using AQHG.Framework.Domain.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using AQHG.IB.Trade.Domain.Events;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
-using AQHG.IB.Trade.Application.DTOs.Commission;
-using AQHG.IB.Trade.Domain.Events;
-using AQHG.IB.Trade.Domain.ValueObjects.FirstOrderModel;
-using Newtonsoft.Json;
-using Remotion.Linq.Parsing.Structure.IntermediateModel;
+using AQHG.WL.Domain.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Threading.Tasks;
 
 namespace AQHG.IB.Trade.Domain
 {
@@ -30,40 +24,32 @@ namespace AQHG.IB.Trade.Domain
             int taxRate, decimal postFee, ShippingType shippingType,
             decimal cashCommission, decimal virtualCommission, long inventoryId, string commissionRate = "", string commissionDetail = "", decimal allCommission = 0)
         {
-            this.OrderId = long.Parse(((Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds).ToString() + new Random().Next(10, 99).ToString() + skuId);
-            this.TradeId = tradeId;
-            this.ItemId = itemId;
-            this.SkuId = skuId;
-            this.CatId = catId;
+            OrderId = long.Parse(((Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds).ToString() + new Random().Next(10, 99).ToString() + skuId);
+            TradeId = tradeId;
+            ItemId = itemId;
+            SkuId = skuId;
+            CatId = catId;
             BrandId = brandId;
-            this.OuterItemId = outerItemId;
-            this.OuterSkuId = outerSkuId;
-            this.SellerId = sellerId;
-            this.SellerNick = sellerNick;
-            this.BuyerId = buyerId;
-            this.BuyerNick = buyerNick;
-            this.Title = title;
-            this.PicUrl = picUrl;
-            this.Price = price;
-            this.Num = num;
-            this.PropertiesName = propertiesName;
-            this.TaxRate = taxRate;
-            this.ShippingType = shippingType;
-            this.InventoryId = inventoryId;
+            OuterItemId = outerItemId;
+            OuterSkuId = outerSkuId;
+            SellerId = sellerId;
+            SellerNick = sellerNick;
+            BuyerId = buyerId;
+            BuyerNick = buyerNick;
+            Title = title;
+            PicUrl = picUrl;
+            Price = price;
+            Num = num;
+            PropertiesName = propertiesName;
+            TaxRate = taxRate;
+            ShippingType = shippingType;
+            InventoryId = inventoryId;
 
-            //交易首单特性
-            Feature =
-                JsonConvert.SerializeObject(new FirstOrderModel()
-                {
-                    FirstOrder = allCommission != 0,
-                    AllCommission = allCommission
-                });
-
-            this.PostFee = 0;
-            this.TotalFee = Price * Num;
-            this.TaxFee = Math.Truncate((TotalFee * (TaxRate / 10000m)) * 100) / 100;
-            this.Payment = TotalFee + TaxFee + PostFee - allCommission;
-            this.DivideOrderFee = Payment;
+            PostFee = 0;
+            TotalFee = Price * Num;
+            TaxFee = Math.Truncate((TotalFee * (TaxRate / 10000m)) * 100) / 100;
+            Payment = TotalFee + TaxFee + PostFee - allCommission;
+            DivideOrderFee = Payment;
         }
 
         #region Properties
@@ -167,7 +153,7 @@ namespace AQHG.IB.Trade.Domain
         /// <summary>
         /// 手工调整金额.格式为:1.01;单位:元;精确到小数点后两位.
         /// </summary>
-        public decimal AdjustFee { get; protected set; } = 0;
+        public decimal AdjustFee { get; protected set; }
 
         /// <summary>
         /// 税率
@@ -182,7 +168,7 @@ namespace AQHG.IB.Trade.Domain
         /// <summary>
         /// 邮费
         /// </summary>
-        public decimal PostFee { get; protected set; } = 0;
+        public decimal PostFee { get; protected set; }
 
         /// <summary>
         /// 订单实付金额。精确到2位小数，单位:元。如:200.07，表示:200元7分。
@@ -205,7 +191,7 @@ namespace AQHG.IB.Trade.Domain
         /// <summary>
         /// 是否发货
         /// </summary>
-        public int IsShip { get; protected set; } = 0;
+        public int IsShip { get; protected set; }
 
         /// <summary>
         /// 卖家对订单进行多次发货之后，一个主订单下的子订单的运送方式可能不同，用order.shipping_type来区分子订单的运送方式
@@ -313,8 +299,8 @@ namespace AQHG.IB.Trade.Domain
         {
             if (Status == TradeStatus.WaitBuyerPay)
             {
-                this.Status = TradeStatus.WaitSellerSendGoods;
-                this.GmtModified = DateTime.Now;
+                Status = TradeStatus.WaitSellerSendGoods;
+                GmtModified = DateTime.Now;
                 //记录订单数据统计（支付成功）
             }
         }
@@ -326,8 +312,8 @@ namespace AQHG.IB.Trade.Domain
         {
             if (Status != TradeStatus.TradeClosedAutomatical)
             {
-                this.Status = TradeStatus.TradeClosedAutomatical;
-                this.GmtModified = DateTime.Now;
+                Status = TradeStatus.TradeClosedAutomatical;
+                GmtModified = DateTime.Now;
                 //记录订单数据统计（支付超时）
             }
         }
@@ -339,9 +325,9 @@ namespace AQHG.IB.Trade.Domain
         {
             if (Status != TradeStatus.TradeColsedByUser)
             {
-                this.Status = TradeStatus.TradeColsedByUser;
-                this.GmtModified = DateTime.Now;
-                this.EndTime = DateTime.Now;
+                Status = TradeStatus.TradeColsedByUser;
+                GmtModified = DateTime.Now;
+                EndTime = DateTime.Now;
                 //记录订单数据统计（取消订单）
             }
         }
@@ -353,9 +339,9 @@ namespace AQHG.IB.Trade.Domain
         {
             if (Status != TradeStatus.TradeFinished && RefundStatus == 0)
             {
-                this.Status = TradeStatus.TradeFinished;
-                this.GmtModified = DateTime.Now;
-                this.EndTime = DateTime.Now;
+                Status = TradeStatus.TradeFinished;
+                GmtModified = DateTime.Now;
+                EndTime = DateTime.Now;
             }
         }
 
@@ -364,11 +350,11 @@ namespace AQHG.IB.Trade.Domain
         /// </summary>
         public void AdjustedAmount(decimal adjustFee)
         {
-            this.AdjustFee = adjustFee;
-            this.TaxFee = Math.Truncate(((TotalFee + adjustFee) * (TaxRate / 10000m)) * 100) / 100;
-            this.Payment = TotalFee + TaxFee + PostFee + AdjustFee;
-            this.DivideOrderFee = Payment;
-            this.GmtModified = DateTime.Now;
+            AdjustFee = adjustFee;
+            TaxFee = Math.Truncate(((TotalFee + adjustFee) * (TaxRate / 10000m)) * 100) / 100;
+            Payment = TotalFee + TaxFee + PostFee + AdjustFee;
+            DivideOrderFee = Payment;
+            GmtModified = DateTime.Now;
         }
 
         /// <summary>
@@ -382,19 +368,19 @@ namespace AQHG.IB.Trade.Domain
             }
             if (isPartCosign)
             {
-                if (!orderIds.Contains(this.Id.ToString()))
+                if (!orderIds.Contains(Id.ToString()))
                 {
                     return;
                 }
             }
-            this.IsShip = 1;
-            this.ShippingNo = shipingNo;
-            this.LogisticsCompany = logisticsCompany;
-            this.ShippingType = shippingType;
-            this.BindOrderIds = orderIds;
-            this.Status = TradeStatus.WaitBuyerConfirmGoods;
-            this.ConsignTime = DateTime.Now;
-            this.GmtModified = DateTime.Now;
+            IsShip = 1;
+            ShippingNo = shipingNo;
+            LogisticsCompany = logisticsCompany;
+            ShippingType = shippingType;
+            BindOrderIds = orderIds;
+            Status = TradeStatus.WaitBuyerConfirmGoods;
+            ConsignTime = DateTime.Now;
+            GmtModified = DateTime.Now;
 
             //发货操作取消退款申请
             if (RefundStatus == OrderRefundStatus.Refunding)
@@ -414,18 +400,18 @@ namespace AQHG.IB.Trade.Domain
         /// </summary>
         public void RefundChanged(long refundId, OrderRefundStatus orderRefundStatus)
         {
-            if (this.RefundStatus == orderRefundStatus)
+            if (RefundStatus == orderRefundStatus)
             {
                 return;
             }
-            this.RefundId = refundId;
-            this.RefundStatus = orderRefundStatus;
-            this.GmtModified = DateTime.Now;
+            RefundId = refundId;
+            RefundStatus = orderRefundStatus;
+            GmtModified = DateTime.Now;
         }
 
         public string GetOrderOperate()
         {
-            if (this.RefundStatus == OrderRefundStatus.NoRefund && (this.Status == TradeStatus.WaitBuyerConfirmGoods || this.Status == TradeStatus.WaitSellerSendGoods))
+            if (RefundStatus == OrderRefundStatus.NoRefund && (Status == TradeStatus.WaitBuyerConfirmGoods || Status == TradeStatus.WaitSellerSendGoods))
             {
                 return "apply_refund:申请退款";
             }

@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-
-namespace AQHG.IB.Trade.Domain.ValueObjects
+﻿namespace AQHG.IB.Trade.Domain.ValueObjects
 {
     public enum TradeTabCode
     {
