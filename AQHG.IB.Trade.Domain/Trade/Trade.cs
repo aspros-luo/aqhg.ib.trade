@@ -35,28 +35,28 @@ namespace AQHG.IB.Trade.Domain.Trade
             long shopId, string shopName, decimal cashBalance, decimal virtualBalance, string globalId, long distributorId, int storeId, bool ownDelivery,
             string commissionUser = "", string commissionType = "", string commissionDetail = "", string memo = "")
         {
-            this.TradeId = tradeId;
+            TradeId = tradeId;
             var order = orders[0];
-            this.Title = order.Title;
-            this.PicUrl = order.PicUrl;
-            this.ItemId = order.ItemId;
-            this.SellerId = order.SellerId;
-            this.SellerNick = order.SellerNick;
-            this.Price = order.Price;
-            this.ShippingType = order.ShippingType;
-            this.PayTimeout = DateTime.Now.AddMinutes(60);
-            this.ShopId = shopId;
-            this.ShopName = shopName;
-            this.GlobalId = globalId;
-            this.StoreId = storeId;
-            this.OwnDelivery = ownDelivery;
+            Title = order.Title;
+            PicUrl = order.PicUrl;
+            ItemId = order.ItemId;
+            SellerId = order.SellerId;
+            SellerNick = order.SellerNick;
+            Price = order.Price;
+            ShippingType = order.ShippingType;
+            PayTimeout = DateTime.Now.AddMinutes(60);
+            ShopId = shopId;
+            ShopName = shopName;
+            GlobalId = globalId;
+            StoreId = storeId;
+            OwnDelivery = ownDelivery;
             BuyerMemo = memo;
             orders.ForEach(x =>
             {
-                this.Num += x.Num;
-                this.TaxFee += x.TaxFee;
-                this.TotalFee += x.TotalFee;
-                this.Payment += x.Payment;
+                Num += x.Num;
+                TaxFee += x.TaxFee;
+                TotalFee += x.TotalFee;
+                Payment += x.Payment;
             });
 
             //添加交易首单特性
@@ -69,125 +69,110 @@ namespace AQHG.IB.Trade.Domain.Trade
                 FirstOrder = orders.Where(o => !string.IsNullOrEmpty(o.Feature)).Any(t => JsonConvert.DeserializeObject<FirstOrderModel>(t.Feature).FirstOrder)
             });
 
-            this.HasTaxFee = TaxFee != 0;
-            this.HasPostFee = true;
-            this.PostFee = 0;
-            this.Payment += PostFee;
-            //this.ReceivedPayment = Payment - VirtualBalanceFee - CashBalanceFee;
-            //            if (this.ReceivedPayment == 0)
-            //            {
-            //                this.ReceivedPayment += (decimal)0.01;
-            //                this.VirtualBalanceFee -= (decimal)0.01;
-            //            }
-            //            orders.ForEach(x => x.SetBlanceFee(TotalFee, CashBalanceFee, VirtualBalanceFee));
+            HasTaxFee = TaxFee != 0;
+            HasPostFee = true;
+            PostFee = 0;
+            Payment += PostFee;
 
-            this.BuyerId = buyerId;
-            this.BuyerNick = buyerNick;
-            this.TradeModel = tradeModel;
-            this.IsCrossBondedDeclare = this.TradeModel != TradeModel.General;
-            this.Status = TradeStatus.WaitBuyerPay;
-            this.Orders = orders;
-            this.ShippingAddress = shippingAddress;
-            }
+            BuyerId = buyerId;
+            BuyerNick = buyerNick;
+            TradeModel = tradeModel;
+            IsCrossBondedDeclare = TradeModel != TradeModel.General;
+            Status = TradeStatus.WaitBuyerPay;
+            Orders = orders;
+            ShippingAddress = shippingAddress;
+        }
 
         //        public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel, List<Order> orders, TradeShippingAddress shippingAddress,
         //            int storeId, DateTime createdTime, string remark, string outerTradeId)
         //        {
-        //            this.TradeId = tradeId;
+        //            TradeId = tradeId;
         //            var order = orders[0];
-        //            this.Title = order.Title;
-        //            this.PicUrl = order.Title;
-        //            this.ItemId = order.ItemId;
-        //            this.SellerId = order.SellerId;
-        //            this.SellerNick = order.SellerNick;
-        //            this.Price = order.Price;
-        //            this.ShippingType = order.ShippingType;
-        //            this.PayTimeout = DateTime.Now.AddMinutes(60);
-        //            this.StoreId = storeId;
-        //            this.OuterTradeId = outerTradeId;
+        //            Title = order.Title;
+        //            PicUrl = order.Title;
+        //            ItemId = order.ItemId;
+        //            SellerId = order.SellerId;
+        //            SellerNick = order.SellerNick;
+        //            Price = order.Price;
+        //            ShippingType = order.ShippingType;
+        //            PayTimeout = DateTime.Now.AddMinutes(60);
+        //            StoreId = storeId;
+        //            OuterTradeId = outerTradeId;
         //
         //            orders.ForEach(x =>
         //            {
-        //                this.Num += x.Num;
-        //                this.TaxFee += x.TaxFee;
-        //                this.TotalFee += x.TotalFee;
-        //                this.Payment += x.Payment;
-        //                this.CashCommission += x.CashCommission;
-        //                this.VirtualCommission += x.VirtualCommission;
+        //                Num += x.Num;
+        //                TaxFee += x.TaxFee;
+        //                TotalFee += x.TotalFee;
+        //                Payment += x.Payment;
+        //                CashCommission += x.CashCommission;
+        //                VirtualCommission += x.VirtualCommission;
         //            });
         //
-        //            this.HasTaxFee = this.TaxFee != 0;
-        //            this.HasPostFee = true;
-        //            this.PostFee = 0;
-        //            this.Payment += PostFee;
-        //            //this.ReceivedPayment = Payment - VirtualBalanceFee - CashBalanceFee;
+        //            HasTaxFee = TaxFee != 0;
+        //            HasPostFee = true;
+        //            PostFee = 0;
+        //            Payment += PostFee;
+        //            //ReceivedPayment = Payment - VirtualBalanceFee - CashBalanceFee;
         //
-        //            this.BuyerId = buyerId;
-        //            this.BuyerNick = buyerNick;
-        //            this.TradeModel = tradeModel;
-        //            if (this.TradeModel != TradeModel.General)
+        //            BuyerId = buyerId;
+        //            BuyerNick = buyerNick;
+        //            TradeModel = tradeModel;
+        //            if (TradeModel != TradeModel.General)
         //            {
-        //                this.IsCrossBondedDeclare = true;
+        //                IsCrossBondedDeclare = true;
         //            }
         //            else
         //            {
-        //                this.IsCrossBondedDeclare = false;
+        //                IsCrossBondedDeclare = false;
         //            }
-        //            this.Status = TradeStatus.WaitBuyerPay;
-        //            this.Orders = orders;
-        //            this.ShippingAddress = shippingAddress;
-        //            this.GmtCreated = createdTime;
-        //            this.GmtModified = createdTime;
-        //            this.MarkDesc = remark;
-        //            this.TradeFrom = TradeFrom.Kaola;
+        //            Status = TradeStatus.WaitBuyerPay;
+        //            Orders = orders;
+        //            ShippingAddress = shippingAddress;
+        //            GmtCreated = createdTime;
+        //            GmtModified = createdTime;
+        //            MarkDesc = remark;
+        //            TradeFrom = TradeFrom.Kaola;
         //        }
 
         #region Properties
+
         public long Id
         {
             get { return TradeId; }
         }
-
         /// <summary>
         /// 交易编号 (父订单的交易编号)
         /// </summary>
         public long TradeId { get; protected set; }
-
         /// <summary>
         /// 
         /// </summary>
         public long ItemId { get; protected set; }
-
         /// <summary>
         /// 卖家用户Id
         /// </summary>
         public long SellerId { get; protected set; }
-
         /// <summary>
         /// 卖家昵称
         /// </summary>
         public string SellerNick { get; protected set; }
-
         /// <summary>
         /// 卖家备注
         /// </summary>
         public string SellerMemo { get; protected set; }
-
         /// <summary>
         /// 
         /// </summary>
-        public bool SellerDeleted { get; protected set; } = false;
-
+        public bool SellerDeleted { get; protected set; }
         /// <summary>
         /// 买家用户Id
         /// </summary>
         public long BuyerId { get; protected set; }
-
         /// <summary>
         /// 买家昵称
         /// </summary>
         public string BuyerNick { get; protected set; }
-
         /// <summary>
         /// 买家备注
         /// </summary>
@@ -195,25 +180,21 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// <summary>
         /// 
         /// </summary>
-        public bool BuyerDeleted { get; protected set; } = false;
-
+        public bool BuyerDeleted { get; protected set; }
         /// <summary>
         /// 交易标题，以首个商品标题作为此标题的值
         /// </summary>
         public string Title { get; protected set; }
-
         /// <summary>
         /// 当一个trade对应多个order的时候，值为第一个交易明细中的商品的图片地址 
         /// </summary>
         public string PicUrl { get; protected set; }
-
         /// <summary>
         /// 取值范围：大于零的整数,
         ///  对于一个trade对应多个order的时候（一笔主订单，对应多笔子订单），num=0，
         ///  num是一个跟商品关联的属性，一笔订单对应多比子订单的时候，主订单上的num无意义。
         /// </summary>
         public int Num { get; protected set; }
-
         /// <summary>
         /// 可选值：
         ///  FIXED(一口价)
@@ -237,42 +218,34 @@ namespace AQHG.IB.Trade.Domain.Trade
         ///  pre_auth_type(预授权0元购) 
         /// </summary>
         public int TradeType { get; protected set; } = 0;
-
         /// <summary>
         /// 1:一般贸易 2：跨境保税 3：海外直邮
         /// </summary>
         public TradeModel TradeModel { get; protected set; }
-
         /// <summary>
         /// 
         /// </summary>
         public int IsPostGateDeclare { get; protected set; } = 0;
-
         /// <summary>
         /// 
         /// </summary>
         public bool IsCrossBondedDeclare { get; protected set; }
-
         /// <summary>
         /// 交易内部来源,一笔订单可能同时有以上多个标记，则以逗号分隔
         /// </summary>
         public TradeFrom TradeFrom { get; protected set; } = TradeFrom.Self;
-
         /// <summary>
         /// 商品价格。精确到2位小数；单位：元。 当一个trade对应多个order的时候，值为第一个交易明细中的商品的价格 
         /// </summary>
         public decimal Price { get; protected set; }
-
         /// <summary>
         /// 是否包含邮费。与available_confirm_fee同时使用。可选值:true(包含),false(不包含)
         /// </summary>
         public bool HasPostFee { get; protected set; } = true;
-
         /// <summary>
         /// 
         /// </summary>
         public bool HasTaxFee { get; protected set; }
-
         /// <summary>
         /// 创建交易时的物流方式
         ///  （交易完成前，物流方式有可能改变，但系统里的这个字段一直不变）。
@@ -284,7 +257,6 @@ namespace AQHG.IB.Trade.Domain.Trade
         ///  virtual(虚拟发货)，
         /// </summary>
         public ShippingType ShippingType { get; protected set; } = ShippingType.Express;
-
         /// <summary>
         /// 支付类型。取值范围：
         ///   WEIXIN (微信支付)
@@ -298,121 +270,105 @@ namespace AQHG.IB.Trade.Domain.Trade
         ///   BULKPURCHASE（来自分销商的采购）
         /// </summary>
         public AQHG.Domain.ValueObjects.PayType PayType { get; protected set; }
-
         /// <summary>
         /// 商品金额（商品价格乘以数量的总金额）。精确到2位小数;单位:元。
         /// </summary>
         public decimal TotalFee { get; protected set; }
-
         /// <summary>
         /// 主订单关税税费 如果有多笔子订单的时候，这个为0，单笔的话则跟[order].tax_fee一样
         /// </summary>
         public decimal TaxFee { get; protected set; }
-
         /// <summary>
         /// 
         /// </summary>
         public decimal TaxPromotionFee { get; protected set; } = 0;
-
         /// <summary>
         /// 邮费。精确到2位小数;单位:元。
         /// </summary>
-        public decimal PostFee { get; protected set; } = 0;
-
+        public decimal PostFee { get; protected set; }
         /// <summary>
         /// 使用信用卡支付金额数
         /// </summary>
         public decimal CreditCardFee { get; protected set; }
-
         /// <summary>
         /// 实付金额。精确到2位小数;单位:元
         /// </summary>
         public decimal Payment { get; protected set; }
-
         /// <summary>
         /// 卖家实际收到的支付宝打款金额
         ///  （由于子订单可以部分确认收货，这个金额会随着子订单的确认收货而不断增加，
         ///  交易成功后=买家实付款-退款金额-交易佣金）。
         ///  精确到2位小数;单位:元。如:200.07，表示:200元7分
         /// </summary>
-        public decimal ReceivedPayment { get; protected set; } = 0;
-
+        public decimal ReceivedPayment { get; protected set; }
         /// <summary>
         /// 交易完成后退款的金额。单位：元，精确到分
         /// </summary>
         public decimal RefundFee { get; protected set; }
-
         /// <summary>
         /// 卖家手工调整金额，精确到2位小数，单位：元。如：200.07，表示：200元7分。来源于订单价格修改，如果有多笔子订单的时候，这个为0，单笔的话则跟[order].adjust_fee一样
         /// </summary>
-        public decimal AdjustFee { get; protected set; } = 0;
-
+        public decimal AdjustFee { get; protected set; }
         /// <summary>
         /// 付款时间。格式:yyyy-MM-dd HH:mm:ss。 订单的付款时间即为物流订单的创建时间。
         /// </summary>
-        public Nullable<DateTime> PayTime { get; protected set; }
-
-        public Nullable<DateTime> PayTimeout { get; protected set; }
-
+        public DateTime? PayTime { get; protected set; }
+        /// <summary>
+        /// 支付超时时间
+        /// </summary>
+        public DateTime? PayTimeout { get; protected set; }
         /// <summary>
         /// *外部交易编号
         /// </summary>
         public string OuterTradeId { get; protected set; }
-
         /// <summary>
         /// 支付单号
         /// </summary>
         public string PayNo { get; protected set; }
-
         /// <summary>
         /// 是否发货 拦截订单
         /// </summary>
-        public int IsShip { get; protected set; } = 0;
-
+        public int IsShip { get; protected set; }
         /// <summary>
         /// 是否多笔物流单
         /// </summary>
-        public int IsPartCosign { get; protected set; } = 0;
-
+        public int IsPartCosign { get; protected set; }
         /// <summary>
         /// 卖家发货时间。格式:yyyy-MM-dd HH:mm:ss
         /// </summary>
-        public Nullable<DateTime> ConsignTime { get; protected set; }
-
-        public Nullable<DateTime> ConsignTimeout { get; protected set; }
-
+        public DateTime? ConsignTime { get; protected set; }
+        /// <summary>
+        /// 发货超时时间
+        /// </summary>
+        public DateTime? ConsignTimeout { get; protected set; }
         /// <summary>
         /// 交易结束时间。 交易成功时间(更新交易状态为成功的同时更新) 确认收货时间或者交易关闭时间 。格式:yyyy-MM-dd HH:mm:ss
         /// </summary>
-        public Nullable<DateTime> EndTime { get; protected set; }
-
-        public Nullable<DateTime> EndTimeout { get; protected set; }
-
+        public DateTime? EndTime { get; protected set; }
+        /// <summary>
+        /// 结束超时时间
+        /// </summary>
+        public DateTime? EndTimeout { get; protected set; }
         /// <summary>
         /// 
         /// </summary>
         public DateTime GmtCreated { get; protected set; } = DateTime.Now;
-
         /// <summary>
         /// 用户对订单的任何修改都会更新
         /// </summary>
         public DateTime GmtModified { get; protected set; } = DateTime.Now;
-
         /// <summary>
         /// 店铺ID
         /// </summary>
         public long ShopId { get; protected set; }
-
         /// <summary>
         /// 店铺名称
         /// </summary>
         public string ShopName { get; protected set; }
-
         /// <summary>
         /// 仓库id
         /// </summary>
         public int StoreId { get; protected set; }
-
         /// <summary>
         /// 交易状态。可选值: 
         ///  * TRADE_NO_CREATE_PAY(没有创建支付交易) 
@@ -433,12 +389,14 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// 订单异常描述
         /// </summary>
         public string MarkDesc { get; protected set; }
-
+        /// <summary>
+        /// global id
+        /// </summary>
         public string GlobalId { get; protected set; }
         /// <summary>
         /// 是否自提
         /// </summary>
-        public bool OwnDelivery { get; protected set; } = false;
+        public bool OwnDelivery { get; protected set; }
         /// <summary>
         /// 特性
         /// </summary>
@@ -487,18 +445,18 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public async Task PayWithSuccessed(AQHG.Domain.ValueObjects.PayType payType, string payNo, DateTime payTime, decimal totalAmount, TradeFrom tradeFrom = TradeFrom.Self)
         {
-            if (this.Status != TradeStatus.WaitBuyerPay)
+            if (Status != TradeStatus.WaitBuyerPay)
             {
                 throw new ArgumentException("禁止操作");
             }
-            this.PayType = payType;
-            this.PayTime = payTime;
-            this.Status = TradeStatus.WaitSellerSendGoods;
-            this.PayNo = payNo;
-            this.ConsignTimeout = DateTime.Now.AddDays(3);
-            this.GmtModified = DateTime.Now;
-            this.PayTimeout = null;
-            this.Orders.ForEach(x => x.PayWithSuccessed(payType));
+            PayType = payType;
+            PayTime = payTime;
+            Status = TradeStatus.WaitSellerSendGoods;
+            PayNo = payNo;
+            ConsignTimeout = DateTime.Now.AddDays(3);
+            GmtModified = DateTime.Now;
+            PayTimeout = null;
+            Orders.ForEach(x => x.PayWithSuccessed(payType));
             var inventoryAction = InventoryAction.Reduce;
             ReceivedPayment = totalAmount;
             if (tradeFrom != TradeFrom.Self)
@@ -509,7 +467,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             //finish to do 实际扣除商品库存（商品和SKU库存）
             _busClient = ServiceLocator.Instance.GetService<IBusClient>();
             var skuInventorys = new List<SkuInventoryUpdateModel>();
-            this.Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
+            Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
             var executeSequenceSuccess = true;
             var withholdQuantitySequenceErrorMsg = "";
             var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
@@ -533,13 +491,13 @@ namespace AQHG.IB.Trade.Domain.Trade
                 throw new ArgumentException("库存不足");
             }
 
-            if (this.TradeModel == TradeModel.Bonded)
+            if (TradeModel == TradeModel.Bonded)
             {
                 //to do（推送订单信息到海仓）
                 //to do（推送订单信息到通联）
                 //to do（推送订单信息到电子口岸）
             }
-            }
+        }
 
         /// <summary>
         /// 创建物流单（支付完成后）
@@ -558,12 +516,12 @@ namespace AQHG.IB.Trade.Domain.Trade
                 BuyerId = BuyerId,
                 BuyerNick = BuyerNick,
                 LogisticsType = OwnDelivery ? LogisticsType.OffLine : LogisticsType.Online,
-                ShippingType = this.ShippingType,
-                FreightPayer = this.HasPostFee ? FreightType.Seller : FreightType.Buyer,
+                ShippingType = ShippingType,
+                FreightPayer = HasPostFee ? FreightType.Seller : FreightType.Buyer,
                 ItemTitle = Title,
                 StoreId = StoreId,
-                TradeFrom = this.TradeFrom,
-                OrderIds = this.Orders.Select(x => x.Id).ToList(),
+                TradeFrom = TradeFrom,
+                OrderIds = Orders.Select(x => x.Id).ToList(),
 
                 ReceiverAddress = ShippingAddress?.Address,
                 ReceiverCity = ShippingAddress?.City,
@@ -584,14 +542,14 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public void PayWithTimeout()
         {
-            if (this.Status != TradeStatus.WaitBuyerPay)
+            if (Status != TradeStatus.WaitBuyerPay)
             {
                 throw new ArgumentException("禁止操作");
             }
-            this.Status = TradeStatus.TradeClosedAutomatical;
-            this.MarkDesc = "订单未按时支付";
-            this.GmtModified = DateTime.Now;
-            this.Orders.ForEach(x => x.ClosedAutomatical());
+            Status = TradeStatus.TradeClosedAutomatical;
+            MarkDesc = "订单未按时支付";
+            GmtModified = DateTime.Now;
+            Orders.ForEach(x => x.ClosedAutomatical());
         }
 
         /// <summary>
@@ -603,7 +561,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             var executeSequenceSuccess = true;
             //finish to do 还原临时扣除商品库存（商品和SKU库存）
             var skuInventorys = new List<SkuInventoryUpdateModel>();
-            this.Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
+            Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
             var withholdQuantitySequenceErrorMsg = "";
             var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
                  .PublishAsync(new ItemInventoryUpdateWithOrderModel
@@ -634,17 +592,17 @@ namespace AQHG.IB.Trade.Domain.Trade
         {
             if (tradeFrom == TradeFrom.Self)
             {
-                if (this.Status != TradeStatus.WaitBuyerPay)
+                if (Status != TradeStatus.WaitBuyerPay)
                 {
                     throw new ArgumentException("禁止操作");
                 }
                 await ReductionBanlanceAndQuantity();
             }
 
-            this.Status = TradeStatus.TradeColsedByUser;
-            this.GmtModified = DateTime.Now;
-            this.EndTime = DateTime.Now;
-            this.Orders.ForEach(x => x.Cancel());
+            Status = TradeStatus.TradeColsedByUser;
+            GmtModified = DateTime.Now;
+            EndTime = DateTime.Now;
+            Orders.ForEach(x => x.Cancel());
         }
 
         /// <summary>
@@ -652,17 +610,17 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public bool Delete(long userId)
         {
-            if (this.Status == TradeStatus.TradeClosedAutomatical ||
-                this.Status == TradeStatus.TradeColsedByUser ||
-                this.Status == TradeStatus.TradeFinished)
+            if (Status == TradeStatus.TradeClosedAutomatical ||
+                Status == TradeStatus.TradeColsedByUser ||
+                Status == TradeStatus.TradeFinished)
             {
-                if (userId == this.BuyerId )
+                if (userId == BuyerId)
                 {
-                    this.BuyerDeleted = true;
+                    BuyerDeleted = true;
                 }
-                else if (userId == this.SellerId && !this.SellerDeleted)
+                else if (userId == SellerId && !SellerDeleted)
                 {
-                    this.SellerDeleted = true;
+                    SellerDeleted = true;
                 }
                 else
                 {
@@ -678,36 +636,36 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public void ConfirmDelivery(string orderIds, bool isPartCosign, string shipingNo, string logisticsCompany, ShippingType shippingType)
         {
-            if (this.Status != TradeStatus.WaitSellerSendGoods && this.Status != TradeStatus.SellerConsignedPart)
+            if (Status != TradeStatus.WaitSellerSendGoods && Status != TradeStatus.SellerConsignedPart)
             {
                 throw new ArgumentException("禁止操作");
             }
             if (isPartCosign)
             {
-                this.Status = TradeStatus.SellerConsignedPart;
+                Status = TradeStatus.SellerConsignedPart;
             }
             else
             {
-                this.Status = TradeStatus.WaitBuyerConfirmGoods;
+                Status = TradeStatus.WaitBuyerConfirmGoods;
             }
-            this.IsPartCosign = isPartCosign ? 1 : 0;
-            this.IsShip = 1;
-            this.ConsignTime = DateTime.Now;
-            this.GmtModified = DateTime.Now;
-            this.Orders.ForEach(async x => await x.ConfirmDelivery(isPartCosign, orderIds, shipingNo, logisticsCompany, shippingType));
+            IsPartCosign = isPartCosign ? 1 : 0;
+            IsShip = 1;
+            ConsignTime = DateTime.Now;
+            GmtModified = DateTime.Now;
+            Orders.ForEach(async x => await x.ConfirmDelivery(isPartCosign, orderIds, shipingNo, logisticsCompany, shippingType));
 
-            var isAllShip = this.Orders.Where(x => x.RefundStatus != OrderRefundStatus.RefundSuccessed && Status != TradeStatus.TradeClosedAutomatical).All(x => x.IsShip != 0);
+            var isAllShip = Orders.Where(x => x.RefundStatus != OrderRefundStatus.RefundSuccessed && Status != TradeStatus.TradeClosedAutomatical).All(x => x.IsShip != 0);
             if (isAllShip)
             {
-                this.Status = TradeStatus.WaitBuyerConfirmGoods;
+                Status = TradeStatus.WaitBuyerConfirmGoods;
             }
-            if (this.Status == TradeStatus.WaitBuyerConfirmGoods)
+            if (Status == TradeStatus.WaitBuyerConfirmGoods)
             {
-                this.ConsignTimeout = null;
-                this.EndTimeout = DateTime.Now.AddDays(10);
-                if (this.TradeModel == TradeModel.Post)
+                ConsignTimeout = null;
+                EndTimeout = DateTime.Now.AddDays(10);
+                if (TradeModel == TradeModel.Post)
                 {
-                    this.EndTimeout = DateTime.Now.AddDays(20);
+                    EndTimeout = DateTime.Now.AddDays(20);
                 }
             }
         }
@@ -717,11 +675,11 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public async Task ConfirmDeliveryed()
         {
-            if (this.TradeFrom == TradeFrom.Self)
+            if (TradeFrom == TradeFrom.Self)
             {
                 var skuInventorys = new List<SkuInventoryUpdateModel>();
                 var executeSequenceSuccess = true;
-                this.Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
+                Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
                 _busClient = ServiceLocator.Instance.GetService<IBusClient>();
                 var withholdQuantitySequenceErrorMsg = "";
                 var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
@@ -752,15 +710,15 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public void ConfirmGoods()
         {
-            if (this.Status != TradeStatus.WaitBuyerConfirmGoods)
+            if (Status != TradeStatus.WaitBuyerConfirmGoods)
             {
                 throw new ArgumentException("禁止操作");
             }
-            this.Status = TradeStatus.TradeFinished;
-            this.GmtModified = DateTime.Now;
-            this.EndTime = DateTime.Now;
-            this.EndTimeout = null;
-            this.Orders.ForEach(x => x.ConfirmGoods());
+            Status = TradeStatus.TradeFinished;
+            GmtModified = DateTime.Now;
+            EndTime = DateTime.Now;
+            EndTimeout = null;
+            Orders.ForEach(x => x.ConfirmGoods());
 
             //            RecordOrderStatistic(statisticType: StatisticType.CommissionComformed);
         }
@@ -773,14 +731,14 @@ namespace AQHG.IB.Trade.Domain.Trade
         {
             //交易结算
             var tradeAmount = Mapper.Map<TradeAmount>(this);
-            tradeAmount.OrderAmounts = Mapper.Map<List<OrderAmount>>(this.Orders);
-//            tradeAmount.SumTotalCommission(CommissionDetail);
+            tradeAmount.OrderAmounts = Mapper.Map<List<OrderAmount>>(Orders);
+            //            tradeAmount.SumTotalCommission(CommissionDetail);
             _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
             await _eventBus.Publish(tradeAmount);
 
             _busClient = ServiceLocator.Instance.GetService<IBusClient>();
             //finish to do 所属分销商增加销售明细（定时更新店铺业绩统计，每天执行一次昨天的订单）
-//            await _busClient.PublishAsync(new DistributionShopSaleModel { ShopId = ShopId, UserId = SellerId, TradeId = Id, TotalFee = TotalFee, RefundFee = RefundFee, EndTime = EndTime.Value, CashCommission = CashCommission, VirtualCommission = VirtualCommission });
+            //            await _busClient.PublishAsync(new DistributionShopSaleModel { ShopId = ShopId, UserId = SellerId, TradeId = Id, TotalFee = TotalFee, RefundFee = RefundFee, EndTime = EndTime.Value, CashCommission = CashCommission, VirtualCommission = VirtualCommission });
         }
 
         /// <summary>
@@ -793,21 +751,21 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public void AdjustedAmount(decimal adjustFee, string postFee)
         {
-            if (this.Status != TradeStatus.WaitBuyerPay)
+            if (Status != TradeStatus.WaitBuyerPay)
             {
                 throw new ArgumentException("禁止操作");
             }
-            this.AdjustFee = adjustFee - this.TotalFee;
+            AdjustFee = adjustFee - TotalFee;
             if (!string.IsNullOrWhiteSpace(postFee))
             {
-                this.PostFee = decimal.Parse(postFee);
+                PostFee = decimal.Parse(postFee);
             }
-            this.GmtModified = DateTime.Now;
-            this.Orders.ForEach(x => x.AdjustedAmount(Math.Truncate((this.AdjustFee / this.Orders.Count) * 100) / 100));
+            GmtModified = DateTime.Now;
+            Orders.ForEach(x => x.AdjustedAmount(Math.Truncate((AdjustFee / Orders.Count) * 100) / 100));
 
-            this.TaxFee = this.Orders.Sum(x => x.TaxFee);
-            this.Payment = this.Orders.Sum(x => x.Payment) + this.PostFee;
-            this.ReceivedPayment = Payment;
+            TaxFee = Orders.Sum(x => x.TaxFee);
+            Payment = Orders.Sum(x => x.Payment) + PostFee;
+            ReceivedPayment = Payment;
         }
 
         /// <summary>
@@ -832,11 +790,11 @@ namespace AQHG.IB.Trade.Domain.Trade
             switch (orderRefundStatus)
             {
                 case OrderRefundStatus.Refunding:
-                    if (this.Status == TradeStatus.WaitSellerSendGoods)
+                    if (Status == TradeStatus.WaitSellerSendGoods)
                     {
                         ConsignTimeout = DateTime.Now.AddDays(3);
                     }
-                    if (this.Status == TradeStatus.SellerConsignedPart || this.Status == TradeStatus.WaitBuyerConfirmGoods)
+                    if (Status == TradeStatus.SellerConsignedPart || Status == TradeStatus.WaitBuyerConfirmGoods)
                     {
                         EndTimeout = DateTime.Now.AddDays(3);
                     }
@@ -855,21 +813,21 @@ namespace AQHG.IB.Trade.Domain.Trade
             }
             if (isAllRefund)
             {
-                this.Status = TradeStatus.TradeClosedAutomatical;
-                this.MarkDesc = "申请退款并成功";
-                this.GmtModified = DateTime.Now;
-                this.EndTime = DateTime.Now;
-                this.EndTimeout = null;
-                this.Orders.ForEach(x => x.ClosedAutomatical());
+                Status = TradeStatus.TradeClosedAutomatical;
+                MarkDesc = "申请退款并成功";
+                GmtModified = DateTime.Now;
+                EndTime = DateTime.Now;
+                EndTimeout = null;
+                Orders.ForEach(x => x.ClosedAutomatical());
             }
             order.RefundChanged(refundId, orderRefundStatus);
-            this.GmtModified = DateTime.Now;
+            GmtModified = DateTime.Now;
             return;
         }
 
         public string GetTradeStatus()
         {
-            switch (this.Status)
+            switch (Status)
             {
                 //case TradeStatus.SellerConsignedPart:
                 //case TradeStatus.WaitBuyerConfirmGoods:
@@ -878,8 +836,8 @@ namespace AQHG.IB.Trade.Domain.Trade
                 case TradeStatus.TradeColsedByUser:
                     return "交易关闭";
                 default:
-                    return this.Status.GetDisplayName();
+                    return Status.GetDisplayName();
             }
         }
-        }
+    }
 }
