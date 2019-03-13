@@ -1,5 +1,5 @@
-﻿using AQHG.Infrastructure.Flurl.Http;
-using AQHG.WL.Item.DTOs;
+﻿using AQHG.IB.DTOs.Item;
+using AQHG.Infrastructure.Flurl.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -7,7 +7,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
     public class CommodityService : ICommodityService
     {
-        private readonly string _serverUrl = "http://127.0.0.1:9999/item/v1";
+        private readonly string _serverUrl = "http://127.0.0.1:9999/item_ib/v1";
         private static readonly IFlurlClient _flurlClient;
 
         static CommodityService()
@@ -29,14 +29,14 @@ namespace AQHG.IB.Trade.ServiceAgent
         {
             return await $"{_serverUrl}/item.inside.sku.list.get?skuIds={string.Join(",", skuIds)}&userId={userId}&flagCommission={hasCommission}".WithClient(_flurlClient).GetJsonAsync<List<ItemDTO>>();
         }
-        public async Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds)
-        {
-            return await $"{_serverUrl}/item.inside.sku.inventory.get?skuIds={string.Join(",", skuIds)}".WithClient(_flurlClient).GetJsonAsync<List<SkuWithOrderDTO>>();
-        }
-
-        public async Task<List<ItemCommonDTO>> GetItemsByItemIds(List<long> itemIds)
-        {
-            return await $"{_serverUrl}/item.inside.item.list.get?itemIds={string.Join(",", itemIds)}".WithClient(_flurlClient).GetJsonAsync<List<ItemCommonDTO>>();
-        }
+//        public async Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds)
+//        {
+//            return await $"{_serverUrl}/item.inside.sku.inventory.get?skuIds={string.Join(",", skuIds)}".WithClient(_flurlClient).GetJsonAsync<List<SkuWithOrderDTO>>();
+//        }
+//
+//        public async Task<List<ItemCommonDTO>> GetItemsByItemIds(List<long> itemIds)
+//        {
+//            return await $"{_serverUrl}/item.inside.item.list.get?itemIds={string.Join(",", itemIds)}".WithClient(_flurlClient).GetJsonAsync<List<ItemCommonDTO>>();
+//        }
     }
 }

@@ -1,12 +1,7 @@
 ﻿using AQHG.Framework.Domain.Core;
 using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.IB.Trade.Application.DTOs.Commission;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.IB.Trade.Domain.ValueObjects;
 
 namespace AQHG.IB.Trade.Domain
 {
@@ -90,32 +85,8 @@ namespace AQHG.IB.Trade.Domain
         /// 佣金详情
         /// </summary>
         public string TotalCommissionDetail { get; private set; }=string.Empty;
-        /// <summary>
-        /// 资金状态
-        /// </summary>
-        public CommissionStatus CommissionStatus { get; set; } = CommissionStatus.Balanced;
+
         public virtual List<OrderAmount> OrderAmounts { get; set; }
-
-        public void SumTotalCommission(string tradeCommissionDetail)
-        {
-            var tradeCommissionDetails = JsonConvert.DeserializeObject<List<CommissionDetail>>(tradeCommissionDetail);
-//            foreach (var commissionDetail in tradeCommissionDetails)
-//            {
-//                commissionDetail.Status = 1;
-//            }
-            var totalCommissionDetail = new TotalCommissionDetail
-            {
-                CommissionDetails = tradeCommissionDetails,
-                TotalCommission = tradeCommissionDetails.Sum(a => a.Commission)
-            };
-            TotalCommissionDetail = JsonConvert.SerializeObject(totalCommissionDetail);
-        }
-
-        public void ConformAmount()
-        {
-            CommissionStatus=CommissionStatus.Fund;
-            OrderAmounts.ForEach(o=>o.ConformAmount());
-        }
 
         #endregion
     }

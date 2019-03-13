@@ -1,11 +1,8 @@
 ﻿using AQHG.Framework.Domain.Core;
+using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.WL.Item.MessageModels;
-using AQHG.WL.Log.MessageModels;
-using AQHG.WL.Logistics.MessageModels;
 using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
 using RawRabbit;
@@ -15,6 +12,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AQHG.IB.MessageModels.Item;
+using AQHG.IB.MessageModels.Logistics;
 
 namespace AQHG.IB.Trade.Domain.Trade
 {
@@ -29,9 +28,10 @@ namespace AQHG.IB.Trade.Domain.Trade
         public Trade()
         { }
 
-        public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel, List<Order> orders, TradeShippingAddress shippingAddress,
-            long shopId, string shopName, decimal cashBalance, decimal virtualBalance, string globalId, long distributorId, int storeId, bool ownDelivery,
-            string commissionUser = "", string commissionType = "", string commissionDetail = "", string memo = "")
+        public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel,
+            List<Order> orders, TradeShippingAddress shippingAddress,
+            long shopId, string shopName, string globalId, int storeId, bool ownDelivery,
+            string memo = "")
         {
             TradeId = tradeId;
             var order = orders[0];
@@ -55,13 +55,10 @@ namespace AQHG.IB.Trade.Domain.Trade
                 TaxFee += x.TaxFee;
                 TotalFee += x.TotalFee;
                 Payment += x.Payment;
+                PostFee += PostFee;
             });
-            
             HasTaxFee = TaxFee != 0;
-            HasPostFee = true;
-            PostFee = 0;
-            Payment += PostFee;
-
+            HasPostFee = PostFee != 0;
             BuyerId = buyerId;
             BuyerNick = buyerNick;
             TradeModel = tradeModel;
@@ -70,58 +67,6 @@ namespace AQHG.IB.Trade.Domain.Trade
             Orders = orders;
             ShippingAddress = shippingAddress;
         }
-
-        //        public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel, List<Order> orders, TradeShippingAddress shippingAddress,
-        //            int storeId, DateTime createdTime, string remark, string outerTradeId)
-        //        {
-        //            TradeId = tradeId;
-        //            var order = orders[0];
-        //            Title = order.Title;
-        //            PicUrl = order.Title;
-        //            ItemId = order.ItemId;
-        //            SellerId = order.SellerId;
-        //            SellerNick = order.SellerNick;
-        //            Price = order.Price;
-        //            ShippingType = order.ShippingType;
-        //            PayTimeout = DateTime.Now.AddMinutes(60);
-        //            StoreId = storeId;
-        //            OuterTradeId = outerTradeId;
-        //
-        //            orders.ForEach(x =>
-        //            {
-        //                Num += x.Num;
-        //                TaxFee += x.TaxFee;
-        //                TotalFee += x.TotalFee;
-        //                Payment += x.Payment;
-        //                CashCommission += x.CashCommission;
-        //                VirtualCommission += x.VirtualCommission;
-        //            });
-        //
-        //            HasTaxFee = TaxFee != 0;
-        //            HasPostFee = true;
-        //            PostFee = 0;
-        //            Payment += PostFee;
-        //            //ReceivedPayment = Payment - VirtualBalanceFee - CashBalanceFee;
-        //
-        //            BuyerId = buyerId;
-        //            BuyerNick = buyerNick;
-        //            TradeModel = tradeModel;
-        //            if (TradeModel != TradeModel.General)
-        //            {
-        //                IsCrossBondedDeclare = true;
-        //            }
-        //            else
-        //            {
-        //                IsCrossBondedDeclare = false;
-        //            }
-        //            Status = TradeStatus.WaitBuyerPay;
-        //            Orders = orders;
-        //            ShippingAddress = shippingAddress;
-        //            GmtCreated = createdTime;
-        //            GmtModified = createdTime;
-        //            MarkDesc = remark;
-        //            TradeFrom = TradeFrom.Kaola;
-        //        }
 
         #region Properties
 
@@ -475,7 +420,6 @@ namespace AQHG.IB.Trade.Domain.Trade
             await withholdQuantitySequence.Task;
             if (!executeSequenceSuccess)
             {
-                await _busClient.PublishAsync(new OperationLogModel { EntityId = Id.ToString(), CurrentUserId = BuyerId, Memo = "实际扣商品库存失败（支付成功时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
                 throw new ArgumentException("库存不足");
             }
 
@@ -496,7 +440,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             _busClient = ServiceLocator.Instance.GetService<IBusClient>();
 
             //to do 调用物流服务创建物流单
-            await _busClient.PublishAsync(new LogisticsOrderModel
+            await _busClient.PublishAsync(new CreateLogisticsOrderModel
             {
                 TradeId = Id,
                 SellerId = SellerId,
@@ -568,7 +512,6 @@ namespace AQHG.IB.Trade.Domain.Trade
             await withholdQuantitySequence.Task;
             if (!executeSequenceSuccess)
             {
-                await _busClient.PublishAsync(new OperationLogModel { EntityId = Id.ToString(), Memo = "还原商品库存失败（支付超时时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
                 throw new ArgumentException("还原商品库存失败");
             }
         }
@@ -687,7 +630,6 @@ namespace AQHG.IB.Trade.Domain.Trade
                 await withholdQuantitySequence.Task;
                 if (!executeSequenceSuccess)
                 {
-                    await _busClient.PublishAsync(new OperationLogModel { EntityId = Id.ToString(), Memo = "商品出库失败（确认发货时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
                     throw new ArgumentException("商品出库失败");
                 }
             }
@@ -728,11 +670,6 @@ namespace AQHG.IB.Trade.Domain.Trade
             //finish to do 所属分销商增加销售明细（定时更新店铺业绩统计，每天执行一次昨天的订单）
             //            await _busClient.PublishAsync(new DistributionShopSaleModel { ShopId = ShopId, UserId = SellerId, TradeId = Id, TotalFee = TotalFee, RefundFee = RefundFee, EndTime = EndTime.Value, CashCommission = CashCommission, VirtualCommission = VirtualCommission });
         }
-
-        /// <summary>
-        /// 资金结算
-        /// </summary>
-        /// <returns></returns>
 
         /// <summary>
         /// 调整价格

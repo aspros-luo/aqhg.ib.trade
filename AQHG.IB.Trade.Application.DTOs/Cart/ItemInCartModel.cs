@@ -1,4 +1,4 @@
-﻿using AQHG.WL.Domain.ValueObjects;
+﻿using AQHG.IB.ValueObjects;
 using Newtonsoft.Json;
 using System;
 using System.ComponentModel.DataAnnotations;

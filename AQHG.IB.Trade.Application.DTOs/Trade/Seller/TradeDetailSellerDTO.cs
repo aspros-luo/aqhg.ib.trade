@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using AQHG.WL.Logistics.DTOs;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {
@@ -81,6 +80,6 @@ namespace AQHG.IB.Trade.Application.DTOs
         public decimal AllFirstOrderCommission { get; set; } = 0;
 		public string Remark { get; set; }
 
-        public TraceDTO Trace { get; set; }
+//        public TraceDTO Trace { get; set; }
 	}
 }

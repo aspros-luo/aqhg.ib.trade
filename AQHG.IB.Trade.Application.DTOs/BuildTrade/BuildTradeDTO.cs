@@ -1,8 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Text;
-using AQHG.WL.Domain.ValueObjects;
-using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.DTOs.BuildTrade
 {
@@ -50,18 +47,7 @@ namespace AQHG.IB.Trade.Application.DTOs.BuildTrade
         /// 总金额
         /// </summary>
         public decimal TotalFee { get; set; }
-        /// <summary>
-        /// 返佣
-        /// </summary>
-        public decimal Commission { get; set; }
-        /// <summary>
-        /// 首单立金额
-        /// </summary>
-        public decimal FirstOrderCommission { get; set; } = 0;
-        public long DistributorId { get; set; }
-        public string DistributorName { get; set; }
         public long SellerId { get; set; }
-        public string SellerNick { get; set; }
         public long ShopId { get; set; }
         public string ShopName { get; set; }
         public List<BuildItem> Items { get; set; }

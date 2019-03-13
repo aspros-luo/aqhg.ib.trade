@@ -1,17 +1,13 @@
-﻿using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.IB.Trade.Domain.Events;
-using AQHG.IB.Trade.Domain.ValueObjects;
+﻿using AQHG.IB.Trade.Domain.Events;
 using AQHG.IB.Trade.Repository.Interfaces;
+using AQHG.IB.ValueObjects;
+using AQHG.Infrastructure.Interfaces.Core;
+using AQHG.Infrastructure.IoC.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
-using AQHG.Infrastructure.IoC.Core;
-using AQHG.WL.Domain.ValueObjects;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace AQHG.IB.Trade.Domain.DomainEvents
 {

@@ -27,8 +27,6 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p=>p.DivideOrderFee).HasColumnName("divide_order_fee");
             builder.Property(p=>p.PartMjzDiscount).HasColumnName("part_mjz_discount");
             builder.Property(p=>p.TaxFee).HasColumnName("tax_fee");
-            builder.Property(p=>p.TotalCommissionDetail).HasColumnType("text").HasColumnName("total_commission_detail");
-            builder.Property(p => p.CommissionStatus).HasColumnName("commission_status");
         }
     }
 }

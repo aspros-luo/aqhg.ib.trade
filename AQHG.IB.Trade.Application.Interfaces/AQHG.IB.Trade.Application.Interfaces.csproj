@@ -7,8 +7,6 @@
   <ItemGroup>
     <PackageReference Include="AQHG.Domain.ValueObjects" Version="1.0.5" />
     <PackageReference Include="AQHG.Infrastructure.Common.Core" Version="1.2.6" />
-    <PackageReference Include="AQHG.WL.DTOs" Version="1.7.0" />
-    <PackageReference Include="AQHG.WL.MessageModels" Version="1.9.6" />
   </ItemGroup>
 
   <ItemGroup>

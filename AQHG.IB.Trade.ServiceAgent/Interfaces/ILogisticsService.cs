@@ -1,5 +1,4 @@
 ﻿using System.Threading.Tasks;
-using AQHG.WL.Logistics.DTOs;
 
 namespace AQHG.IB.Trade.ServiceAgent
 {
@@ -7,6 +6,6 @@ namespace AQHG.IB.Trade.ServiceAgent
     {
         Task AddTrace();
 
-        Task<TraceDTO> GetTrace(long tradeId);
+//        Task<TraceDTO> GetTrace(long tradeId);
     }
 }

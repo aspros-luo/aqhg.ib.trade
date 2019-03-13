@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using AQHG.WL.Distribution.DTOs;
+﻿using AQHG.IB.DTOs;
+using System.Collections.Generic;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {
@@ -9,6 +9,6 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public List<CartItemDTO> InvalidItems { get; set; } = new List<CartItemDTO>();
 
-        public DistributionShopDTO Shop { get; set; }
+        public ShopDTO Shop { get; set; }
     }
 }

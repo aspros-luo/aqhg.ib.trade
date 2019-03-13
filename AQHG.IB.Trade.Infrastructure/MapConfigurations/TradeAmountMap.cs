@@ -23,8 +23,6 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p=>p.TaxFee).HasColumnName("tax_fee");
             builder.Property(p=>p.Payment);
             builder.Property(p=>p.CommissionFee).HasColumnName("commission_fee");
-            builder.Property(p => p.TotalCommissionDetail).HasColumnType("text").HasColumnName("total_commission_detail");
-            builder.Property(p => p.CommissionStatus).HasColumnName("commission_status");
             builder.HasMany(i => i.OrderAmounts).WithOne(i => i.TradeAmount).HasForeignKey(i => i.TradeAmountId);
         }
     }

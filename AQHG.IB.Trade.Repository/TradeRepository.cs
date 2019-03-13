@@ -1,16 +1,13 @@
-﻿using AQHG.IB.Trade.Domain;
-using AQHG.IB.Trade.Domain.ValueObjects;
+﻿using AQHG.IB.Trade.Domain.ValueObjects;
 using AQHG.IB.Trade.Repository.Interfaces;
+using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.Repository.Core;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
-using AQHG.WL.Domain.ValueObjects;
 
 namespace AQHG.IB.Trade.Repository
 {

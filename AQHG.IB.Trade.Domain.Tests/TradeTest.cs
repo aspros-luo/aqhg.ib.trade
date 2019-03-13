@@ -1,20 +1,9 @@
 using AQHG.IB.Trade.BaseTests;
-using AQHG.Infrastructure.Interfaces.Core;
-using System;
-using Xunit;
-using Microsoft.Extensions.DependencyInjection;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
+using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using System.Collections.Generic;
-using AQHG.IB.Trade.Application.DTOs;
-using AutoMapper;
 using AQHG.Infrastructure.IoC.Core;
-using System.Linq;
-using AQHG.IB.Trade.Domain.DomainServices;
-using AQHG.WL.Domain.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AQHG.IB.Trade.Domain.Tests
 {

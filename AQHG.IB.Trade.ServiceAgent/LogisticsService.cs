@@ -1,6 +1,5 @@
 ﻿using AQHG.Infrastructure.Flurl.Http;
 using System.Threading.Tasks;
-using AQHG.WL.Logistics.DTOs;
 
 namespace AQHG.IB.Trade.ServiceAgent
 {
@@ -19,9 +18,9 @@ namespace AQHG.IB.Trade.ServiceAgent
             await $"{_serverUrl}/logistics.inside.trace.add".WithClient(_flurlClient).GetAsync();
         }
 
-        public async Task<TraceDTO> GetTrace(long tradeId)
-        {
-            return await $"{_serverUrl}/logistics.inside.trace.get?tradeid={tradeId}".WithClient(_flurlClient).GetJsonAsync<TraceDTO>();
-        }
+//        public async Task<TraceDTO> GetTrace(long tradeId)
+//        {
+//            return await $"{_serverUrl}/logistics.inside.trace.get?tradeid={tradeId}".WithClient(_flurlClient).GetJsonAsync<TraceDTO>();
+//        }
     }
 }

@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="aqhg.wl.Domain.ValueObjects" Version="1.3.6" />
-    <PackageReference Include="AQHG.WL.DTOs" Version="1.7.0" />
+    <PackageReference Include="AQHG.IB.DTOs" Version="0.0.5" />
+    <PackageReference Include="AQHG.IB.ValueObjects" Version="0.0.6" />
     <PackageReference Include="Newtonsoft.Json" Version="9.0.1" />
   </ItemGroup>
 

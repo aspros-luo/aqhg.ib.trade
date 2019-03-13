@@ -1,18 +1,14 @@
 ﻿using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
-using AQHG.IB.Trade.Application.DTOs.Commission;
 using AQHG.IB.Trade.Application.DTOs.Trade;
 using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Domain.ValueObjects;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
+using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.WL.Log.MessageModels;
-using AQHG.WL.Trade.DTOs;
-using AQHG.WL.Trade.MessageModels;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using RawRabbit;
@@ -78,17 +74,7 @@ namespace AQHG.IB.Trade.Application.Services
                 splitBuildTrade.AllTotalFee += trade.TotalFee;
                 splitBuildTrade.TotalPostFee += trade.PostFee;
                 splitBuildTrade.TotalTaxFee += trade.TaxFee;
-                splitBuildTrade.Commission += trade.Commission;
-                splitBuildTrade.ToatlFirstOrderCommission += trade.FirstOrderCommission;
             }
-
-            //            splitBuildTrade.SplitDistributionTrades.ForEach(trade =>
-            //            {
-            //                splitBuildTrade.AllTotalFee += trade.TotalFee;
-            //                splitBuildTrade.TotalPostFee += trade.PostFee;
-            //                splitBuildTrade.TotalTaxFee += trade.TaxFee;
-            //                splitBuildTrade.Commission += trade.Commission;
-            //            });
             return SubmitResult.Success(splitBuildTrade);
         }
         /// <summary>
@@ -141,7 +127,7 @@ namespace AQHG.IB.Trade.Application.Services
             catch (Exception ex)
             {
                 
-                await _busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), CurrentUserId = await _workContext.GetUserId(), Memo = "交易/订单数据持久化失败（创建交易时）", ErrorMsg = ex.Message });
+//                await _busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), CurrentUserId = await _workContext.GetUserId(), Memo = "交易/订单数据持久化失败（创建交易时）", ErrorMsg = ex.Message });
                 return SubmitResult.Fail("创建交易失败");
             }
         }
@@ -160,7 +146,7 @@ namespace AQHG.IB.Trade.Application.Services
                 }
                 catch (Exception ex)
                 {
-                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（取消交易时）", ErrorMsg = ex.Message });
+//                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（取消交易时）", ErrorMsg = ex.Message });
                     return SubmitResult.Fail($"取消交易失败: {ex.Message}");
                 }
                 //                if (JsonConvert.DeserializeObject<FirstOrderModel>(trade.Feature).FirstOrder)
@@ -202,7 +188,7 @@ namespace AQHG.IB.Trade.Application.Services
                 }
                 catch (Exception ex)
                 {
-                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认发货时）", ErrorMsg = ex.Message });
+//                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认发货时）", ErrorMsg = ex.Message });
                     return SubmitResult.Fail($"确认发货失败: {ex.Message}");
                 }
                 return SubmitResult.Success();
@@ -224,7 +210,7 @@ namespace AQHG.IB.Trade.Application.Services
             }
             catch (Exception ex)
             {
-                await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认收货时）", ErrorMsg = ex.StackTrace });
+//                await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认收货时）", ErrorMsg = ex.StackTrace });
                 return SubmitResult.Fail($"确认收货失败: {ex.Message}");
             }
         }
@@ -258,12 +244,6 @@ namespace AQHG.IB.Trade.Application.Services
                     {
                         await trade.CreateLogisticsOrder();
                     }
-                    //                    // 交易支付后更改首单状态
-                    //                    if (trades.Any(t => JsonConvert.DeserializeObject<FirstOrderModel>(t.Feature).FirstOrder))
-                    //                    {
-                    //                        var userId = trades.Select(t => t.BuyerId).FirstOrDefault();
-                    //                        await _busClient.PublishAsync(new UserCreateFirstOrderModel { UserId = userId, HasTrade = false });
-                    //                    }
                     return SubmitResult.Success();
                 }
                 else
@@ -272,15 +252,6 @@ namespace AQHG.IB.Trade.Application.Services
                 }
             }
             return SubmitResult.Fail("交易数据不存在");
-        }
-
-        public async Task<SubmitResult> ConformAmount(TradeConformAmountModel data)
-        {
-            var trade = await _tradeRepository.Get(data.TradeId).FirstOrDefaultAsync();
-            if (trade == null) return SubmitResult.Fail("交易不存在");
-            await _unitOfWork.RegisterDirty(trade);
-
-            return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("确认到账失败");
         }
 
         public async Task<SubmitResult> ModifyAddress(long tradeId, string receiverName, string state, string city, string district,
@@ -316,7 +287,7 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 x.IsBought = userId == x.BuyerId;
                 var isRefunding = x.Orders.Any(o => o.OrderRefundStatus == OrderRefundStatus.Refunding);
-                x.TradeOperate = _tradeOperateService.GetTradeOperate(x.TradeStatus, userId, userType, x.BuyerId, isRefunding, x.OwnDelivery, x.TradeId);
+                x.TradeOperate = _tradeOperateService.GetTradeOperate(x.TradeStatus, userId, (UserType)userType, x.BuyerId, isRefunding, x.OwnDelivery, x.TradeId);
             });
             return new PagingResult<TradeDTO>(tradeDTOs, totalCount, pagingParams.PageSize);
         }
@@ -334,7 +305,7 @@ namespace AQHG.IB.Trade.Application.Services
             var dto = Mapper.Map<TradeDetailDTO>(trade);
             dto.IsBought = userId == dto.BuyerId;
             var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
-            dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
+            dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, (UserType)userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
             return dto;
         }
 
@@ -360,7 +331,7 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 if (tradeTabCode == TradeTabCode.wait_sign || tradeTabCode == TradeTabCode.trade_successed)
                 {
-                    tradeDto.Trace = await _logisticsService.GetTrace(tradeDto.TradeId);
+//                    tradeDto.Trace = await _logisticsService.GetTrace(tradeDto.TradeId);
                 }
             }
             return new PagingResult<TradeSellerDTO>(tradeDTOs, totalCount, pagingParams.PageSize);
@@ -374,7 +345,7 @@ namespace AQHG.IB.Trade.Application.Services
                 trade.Status == TradeStatus.SellerConsignedPart ||
                 trade.Status == TradeStatus.TradeFinished)
             {
-                tradeDTO.Trace=await _logisticsService.GetTrace(tradeId);
+//                tradeDTO.Trace=await _logisticsService.GetTrace(tradeId);
             }
             return tradeDTO;
         }
@@ -421,15 +392,15 @@ namespace AQHG.IB.Trade.Application.Services
             return await _tradeRepository.GetByBuyer(userId).Where(x => x.Status != TradeStatus.TradeFinished && x.Status != TradeStatus.TradeColsedByUser && x.Status != TradeStatus.TradeClosedAutomatical).AnyAsync();
         }
 
-        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
-        {
-            var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
-            if (trade != null)
-            {
-                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
-            }
-            return new List<TradeOrderDTO>();
-        }
+//        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
+//        {
+//            var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
+//            if (trade != null)
+//            {
+//                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
+//            }
+//            return new List<TradeOrderDTO>();
+//        }
 
         public async Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId)
         {
@@ -464,13 +435,13 @@ namespace AQHG.IB.Trade.Application.Services
             return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("修改商家备注失败!");
         }
 
-        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
-        {
-            var ids = tradeIds.Split(',').Select(long.Parse).ToList();
-            var trades = await _tradeRepository.GetAll().Where(t => ids.Contains(t.TradeId)).ToListAsync();
-            var tradeDtos = Mapper.Map<List<TradePayInfoDTO>>(trades);
-            return tradeDtos;
-        }
+//        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
+//        {
+//            var ids = tradeIds.Split(',').Select(long.Parse).ToList();
+//            var trades = await _tradeRepository.GetAll().Where(t => ids.Contains(t.TradeId)).ToListAsync();
+//            var tradeDtos = Mapper.Map<List<TradePayInfoDTO>>(trades);
+//            return tradeDtos;
+//        }
 
         #endregion
     }

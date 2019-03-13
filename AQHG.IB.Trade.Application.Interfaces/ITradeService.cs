@@ -3,12 +3,10 @@ using AQHG.IB.Trade.Application.DTOs.BuildTrade;
 using AQHG.IB.Trade.Application.DTOs.Trade;
 using AQHG.IB.Trade.Domain.ValueObjects;
 using AQHG.Infrastructure.Common.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.WL.Trade.DTOs;
-using AQHG.WL.Trade.MessageModels;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AQHG.IB.ValueObjects;
 
 namespace AQHG.IB.Trade.Application.Interfaces
 {
@@ -32,8 +30,7 @@ namespace AQHG.IB.Trade.Application.Interfaces
 
         Task<SubmitResult> PaySuccessed(List<long> tradeIds, AQHG.Domain.ValueObjects.PayType payType, string payNo, DateTime payTime,decimal totalAmount);
 
-        Task<SubmitResult> ConformAmount(TradeConformAmountModel data);
-
+     
         Task<SubmitResult> ModifyAddress(long tradeId, string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId);
         #endregion
@@ -59,11 +56,11 @@ namespace AQHG.IB.Trade.Application.Interfaces
         #region inside
 
         Task<bool> ExistProcessingTrade(long userId);
-        Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId);
+
         Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId);
         Task<bool> ValidAmount(string tradeIds, decimal amount);
         Task<decimal> GetAmount(string tradeIds);
-        Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds);
+       
 
         #endregion
     }

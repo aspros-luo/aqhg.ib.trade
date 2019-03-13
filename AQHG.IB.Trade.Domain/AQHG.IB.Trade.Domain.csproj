@@ -7,9 +7,10 @@
   <ItemGroup>
     <PackageReference Include="AQHG.Domain.ValueObjects" Version="1.0.5" />
     <PackageReference Include="AQHG.Framework.Domain.Core" Version="1.0.1" />
+    <PackageReference Include="AQHG.IB.MessageModels" Version="0.0.4" />
+    <PackageReference Include="AQHG.IB.ValueObjects" Version="0.0.6" />
     <PackageReference Include="AQHG.Infrastructure.Common.Core" Version="1.2.6" />
     <PackageReference Include="AQHG.Infrastructure.IoC.Core" Version="1.0.0" />
-    <PackageReference Include="aqhg.wl.Domain.ValueObjects" Version="1.3.6" />
     <PackageReference Include="automapper" Version="5.2.0" />
   </ItemGroup>
 

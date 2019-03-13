@@ -1,4 +1,4 @@
-﻿using AQHG.WL.Item.DTOs;
+﻿using AQHG.IB.DTOs.Item;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -12,8 +12,8 @@ namespace AQHG.IB.Trade.ServiceAgent
 
         Task<List<ItemDTO>> GetBySkuIds(List<long> skuIds, long userId = 0, bool hasCommission = false);
 
-        Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds);
-
-        Task<List<ItemCommonDTO>> GetItemsByItemIds(List<long> itemIds);
+//        Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds);
+//
+//        Task<List<ItemCommonDTO>> GetItemsByItemIds(List<long> itemIds);
     }
 }

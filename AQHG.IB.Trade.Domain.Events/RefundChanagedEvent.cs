@@ -1,11 +1,5 @@
-﻿using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AQHG.WL.Domain.ValueObjects;
+﻿using AQHG.IB.ValueObjects;
+using AQHG.Infrastructure.Interfaces.Core;
 
 namespace AQHG.IB.Trade.Domain.Events
 {

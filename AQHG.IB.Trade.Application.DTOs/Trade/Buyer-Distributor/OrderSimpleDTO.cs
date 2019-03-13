@@ -1,8 +1,4 @@
-﻿using AQHG.IB.Trade.Domain.ValueObjects;
-using System;
-using AQHG.WL.Domain.ValueObjects;
-
-namespace AQHG.IB.Trade.Application.DTOs
+﻿namespace AQHG.IB.Trade.Application.DTOs
 {
     public class OrderSimpleDTO
     {

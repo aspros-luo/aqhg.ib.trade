@@ -1,4 +1,6 @@
-﻿using AQHG.IB.Trade.Application.DTOs;
+﻿using AQHG.IB.DTOs;
+using AQHG.IB.DTOs.Item;
+using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
 using AQHG.IB.Trade.Application.DTOs.Cart;
 using AQHG.IB.Trade.Application.DTOs.Trade;
@@ -15,13 +17,9 @@ using AQHG.IB.Trade.Query.Sevices;
 using AQHG.IB.Trade.Repository;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
-using AQHG.IB.Trade.ServiceAgent.Interfaces;
 using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Core;
 using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.WL.Distribution.DTOs;
-using AQHG.WL.Item.DTOs;
-using AQHG.WL.Trade.DTOs;
 using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
 using MySQL.Data.EntityFrameworkCore.Extensions;
@@ -59,12 +57,11 @@ namespace AQHG.IB.Trade.BootStrapper
             services.AddTransient<IRefundService, RefundService>();
 
             services.AddTransient<ICommodityService, CommodityService>();
-            services.AddTransient<IFundService, FundService>();
-            services.AddTransient<IDistributionService, DistributionService>();
+            
+            services.AddTransient<IShopService, ShopService>();
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<ILogisticsService, LogisticsService>();
-            services.AddTransient<ITradeRateService, TradeRateService>();
-
+            
             services.AddTransient<ICartQuerySerivce, CartQuerySerivce>();
 
             services.AddTransient<ICreateTradeService, CreateTradeService>();
@@ -88,7 +85,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.ApproveStatus, opt => opt.MapFrom(src => src.ApproveStatus))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()));
 
-                cfg.CreateMap<DistributionShopDTO, ShopInfo>()
+                cfg.CreateMap<ShopDTO, ShopInfo>()
                     .ForMember(dest => dest.ShopUserId, opt => opt.MapFrom(src => src.UserId))
                     .ForMember(dest => dest.ShopUserName, opt => opt.MapFrom(src => src.UserName));
 
@@ -170,9 +167,9 @@ namespace AQHG.IB.Trade.BootStrapper
                 cfg.CreateMap<TradeShippingAddress, ShippingAddressSellerDTO>()
                     .AfterMap((src, dest) => dest.DetailAddress = src.GetDetailAddress());
 
-                cfg.CreateMap<Domain.Order, TradeOrderDTO>()
-                      .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
-                    ;
+//                cfg.CreateMap<Domain.Order, TradeOrderDTO>()
+//                      .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
+//                    ;
 
                 cfg.CreateMap<Domain.Order, TradeOrdersDTO>()
                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
@@ -230,9 +227,9 @@ namespace AQHG.IB.Trade.BootStrapper
                    .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                    ;
 
-                cfg.CreateMap<Domain.Trade.Trade, TradePayInfoDTO>()
-                 .ForMember(dest => dest.PayOutTime, opt => opt.MapFrom(src => src.PayTimeout))
-                 ;
+//                cfg.CreateMap<Domain.Trade.Trade, TradePayInfoDTO>()
+//                 .ForMember(dest => dest.PayOutTime, opt => opt.MapFrom(src => src.PayTimeout))
+//                 ;
             });
         }
     }

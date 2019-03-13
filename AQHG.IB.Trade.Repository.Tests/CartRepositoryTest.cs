@@ -1,20 +1,18 @@
+using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.BaseTests;
 using AQHG.IB.Trade.Repository.Interfaces;
-using System;
-using System.Threading.Tasks;
-using Xunit;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
 using AQHG.IB.Trade.ServiceAgent;
-using AQHG.IB.Trade.Application.DTOs;
-using System.Collections.Generic;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using Newtonsoft.Json;
 using AQHG.Infrastructure.IoC.Core;
-using AQHG.Infrastructure.Common.Core;
 using AutoMapper;
-using AQHG.WL.Domain.ValueObjects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AQHG.IB.ValueObjects;
+using Xunit;
 
 namespace AQHG.IB.Trade.Repository.Tests
 {

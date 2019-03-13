@@ -1,23 +1,17 @@
-﻿using System;
+﻿using AQHG.IB.Trade.Application.DTOs;
+using AQHG.IB.Trade.Application.Interfaces;
+using AQHG.IB.Trade.Domain.DomainServices;
+using AQHG.IB.Trade.Domain.ValueObjects;
+using AQHG.IB.Trade.Repository.Interfaces;
+using AQHG.Infrastructure.Common.Core;
+using AQHG.Infrastructure.Interfaces.Core;
+using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using AQHG.IB.Trade.Application.Interfaces;
-using AQHG.IB.Trade.Repository.Interfaces;
-using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using AQHG.Infrastructure.Common.Core;
-using AQHG.WL.Domain.ValueObjects;
-using Microsoft.EntityFrameworkCore;
-using AQHG.IB.Trade.ServiceAgent;
-using AQHG.IB.Trade.Domain;
-using AQHG.IB.Trade.Application.DTOs;
-using AutoMapper.QueryableExtensions;
-using AutoMapper;
-using AQHG.IB.Trade.Domain.DomainServices;
-using AQHG.WL.Log.MessageModels;
-using RawRabbit;
+using AQHG.IB.ValueObjects;
 
 namespace AQHG.IB.Trade.Application.Services
 {
@@ -180,32 +174,29 @@ namespace AQHG.IB.Trade.Application.Services
         {
             var pagingParams = new PagingParams(pageIndex, pageSize);
             var query = _refundRepository.GetByBuyer(await _workContext.GetUserId());
-            if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Distributor)
-            {
+       
                 query = _refundRepository.GetByDistributor(await _workContext.GetUserId());
-            }
+            
             var refunds = await query.Include(x => x.Messages).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
             var totalCount = await query.CountAsync();
             var userId = await _workContext.GetUserId();
             var refundDTOs = Mapper.Map<List<RefundDTO>>(refunds);
-            if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Distributor)
-            {
+           
                 refundDTOs.ForEach(x => x.IsBought = userId == x.BuyerId);
-            }
+           
             return new PagingResult<RefundDTO>(refundDTOs, totalCount, pagingParams.PageSize);
         }
 
         public async Task<RefundDeatilDTO> GetRefundDetail(long refundId)
         {
             var query = _refundRepository.GetByBuyer(await _workContext.GetUserId(), refundId);
-            if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Distributor)
-            {
+          
                 query = _refundRepository.GetByDistributor(await _workContext.GetUserId(), refundId);
-            }
+            
 
             var refund = await query.Include(x => x.Messages).FirstOrDefaultAsync();
             var refundDTO = Mapper.Map<RefundDeatilDTO>(refund);
-            if (refundDTO != null && await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Distributor)
+            if (refundDTO != null )
             {
                 refundDTO.IsBought = await _workContext.GetUserId() == refundDTO.BuyerId;
             }
@@ -233,19 +224,8 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<int> GetStatistics()
         {
             var userId = await _workContext.GetUserId();
-            if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Distributor)
-            {
+          
                 return await _refundRepository.GetAll().Where(x => x.BuyerId == userId || x.DistributorId == userId).CountAsync();
-            }
-            else if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Buyer)
-            {
-                return await _refundRepository.GetAll().Where(x => x.BuyerId == userId).CountAsync();
-            }
-            else if (await _workContext.GetUserType() == WL.Domain.ValueObjects.UserType.Supplier)
-            {
-                return await _refundRepository.GetAll().Where(x => x.SellerId == userId).CountAsync();
-            }
-            return 0;
         }
     }
 }

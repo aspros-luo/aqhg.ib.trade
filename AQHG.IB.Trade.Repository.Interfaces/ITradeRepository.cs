@@ -1,12 +1,9 @@
-﻿using AQHG.IB.Trade.Domain;
-using AQHG.Framework.Domain.Core;
+﻿using AQHG.Framework.Domain.Core;
+using AQHG.IB.Trade.Domain.ValueObjects;
+using AQHG.IB.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AQHG.IB.Trade.Domain.ValueObjects;
-using AQHG.WL.Domain.ValueObjects;
 
 namespace AQHG.IB.Trade.Repository.Interfaces
 {

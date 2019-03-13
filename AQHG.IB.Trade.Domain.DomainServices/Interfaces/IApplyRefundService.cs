@@ -1,9 +1,6 @@
 ﻿using AQHG.IB.Trade.Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using AQHG.IB.ValueObjects;
 using System.Threading.Tasks;
-using AQHG.WL.Domain.ValueObjects;
 
 namespace AQHG.IB.Trade.Domain.DomainServices
 {

@@ -1,7 +1,4 @@
 ﻿using AQHG.Framework.Domain.Core;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading.Tasks;
 
 namespace AQHG.IB.Trade.Domain
 {

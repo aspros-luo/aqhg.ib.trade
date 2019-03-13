@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using AQHG.WL.Domain.ValueObjects;
-
-namespace AQHG.IB.Trade.Application.DTOs.Trade
+﻿namespace AQHG.IB.Trade.Application.DTOs.Trade
 {
     public class TradeOrdersDTO
     {

@@ -1,8 +1,6 @@
 ﻿using AQHG.IB.Trade.ServiceAgent;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.Swagger.Core;
-using AQHG.WL.Fund.MessageModels;
-using AQHG.WL.Log.MessageModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -89,13 +87,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return Ok("no find");
         }
 
-        [Route("trade.page.log.test")]
-        [HttpGet]
-        public async Task<IActionResult> GetLog()
-        {
-            await _busClient.PublishAsync(new OperationLogModel { EntityId = "123", Memo = "错误日志测试", ErrorMsg = "test error" });
-            return Ok();
-        }
+ 
 
         [Route("trade.page.log.test2")]
         [HttpPut]
@@ -104,13 +96,6 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return Ok(id);
         }
 
-        [Route("trade.page.fund.test")]
-        [HttpGet]
-        public async Task<IActionResult> GetFundTest()
-        {
-            await _busClient.PublishAsync(new BalanceDeductModel { UserId = 5 });
-            return Ok();
-        }
 
         [Authorize(Roles = "distributor,anonymous")]
         [Route("trade.page.oauth.test")]

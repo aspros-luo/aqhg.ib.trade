@@ -1,8 +1,9 @@
-﻿using AQHG.Framework.Domain.Core;
+﻿using AQHG.Domain.ValueObjects;
+using AQHG.Framework.Domain.Core;
 using AQHG.IB.Trade.Domain.Events;
+using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
-using AQHG.WL.Domain.ValueObjects;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Threading.Tasks;
@@ -21,10 +22,9 @@ namespace AQHG.IB.Trade.Domain
         public Order(long tradeId, long itemId, long skuId, int catId, int brandId, string outerItemId,
             string outerSkuId, long sellerId, string sellerNick, long buyerId, string buyerNick,
             string title, string picUrl, decimal price, int num, string propertiesName,
-            int taxRate, decimal postFee, ShippingType shippingType,
-            decimal cashCommission, decimal virtualCommission, long inventoryId, string commissionRate = "", string commissionDetail = "", decimal allCommission = 0)
+            int taxRate, decimal postFee, ShippingType shippingType, long inventoryId)
         {
-            OrderId = long.Parse(((Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds).ToString() + new Random().Next(10, 99).ToString() + skuId);
+            OrderId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds + new Random().Next(10, 99).ToString() + skuId + buyerId);
             TradeId = tradeId;
             ItemId = itemId;
             SkuId = skuId;
@@ -44,11 +44,10 @@ namespace AQHG.IB.Trade.Domain
             TaxRate = taxRate;
             ShippingType = shippingType;
             InventoryId = inventoryId;
-
-            PostFee = 0;
+            PostFee = postFee;
             TotalFee = Price * Num;
             TaxFee = Math.Truncate((TotalFee * (TaxRate / 10000m)) * 100) / 100;
-            Payment = TotalFee + TaxFee + PostFee - allCommission;
+            Payment = TotalFee + TaxFee + PostFee;
             DivideOrderFee = Payment;
         }
 
@@ -229,19 +228,19 @@ namespace AQHG.IB.Trade.Domain
         ///  当卖家对订单进行了多次发货，子订单的发货时间和主订单的发货时间可能不一样了，那么就需要以子订单的时间为准。
         ///  注意：（没有进行多次发货的订单，主订单的发货时间和子订单的发货时间都一样）
         /// </summary>
-        public Nullable<DateTime> ConsignTime { get; protected set; }
+        public DateTime? ConsignTime { get; protected set; }
 
         /// <summary>
         /// 订单超时到期时间。格式:yyyy-MM-dd HH:mm:ss
         /// </summary>
-        public Nullable<DateTime> TimeoutActionTime { get; protected set; }
+        public DateTime? TimeoutActionTime { get; protected set; }
 
         /// <summary>
         /// 子订单的交易结束时间说明：
         ///  子订单有单独的结束时间，与主订单的结束时间可能有所不同，
         ///  在有退款发起的时候或者是主订单分阶段付款的时候，子订单的结束时间会早于主订单的结束时间，所以开放这个字段便于订单结束状态的判断
         /// </summary>
-        public Nullable<DateTime> EndTime { get; protected set; }
+        public DateTime? EndTime { get; protected set; }
 
         /// <summary>
         /// 最近退款ID
@@ -272,7 +271,7 @@ namespace AQHG.IB.Trade.Domain
         public DateTime GmtModified { get; protected set; } = DateTime.Now;
 
         public long InventoryId { get; protected set; }
-     
+
         //2018-09-17 添加首单特性
         public string Feature { get; private set; } = string.Empty;
         /// <summary>
@@ -295,7 +294,7 @@ namespace AQHG.IB.Trade.Domain
         /// <summary>
         /// 支付成功
         /// </summary>
-        public void PayWithSuccessed(AQHG.Domain.ValueObjects.PayType payType)
+        public void PayWithSuccessed(PayType payType)
         {
             if (Status == TradeStatus.WaitBuyerPay)
             {
@@ -386,12 +385,12 @@ namespace AQHG.IB.Trade.Domain
             if (RefundStatus == OrderRefundStatus.Refunding)
             {
                 _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
-                var refundCancel = new RefundCancelEvent()
+                var refundCancel = new RefundCancelEvent
                 {
                     RefundId = RefundId
                 };
                 await _eventBus.Publish(refundCancel);
-                RefundChanged(0,OrderRefundStatus.NoRefund);
+                RefundChanged(0, OrderRefundStatus.NoRefund);
             }
         }
 
@@ -415,10 +414,10 @@ namespace AQHG.IB.Trade.Domain
             {
                 return "apply_refund:申请退款";
             }
-//            if (RefundStatus == OrderRefundStatus.RefundClosed && Status == TradeStatus.WaitBuyerConfirmGoods)
-//            {
-//                return "apply_refund:申请退款";
-//            }
+            //            if (RefundStatus == OrderRefundStatus.RefundClosed && Status == TradeStatus.WaitBuyerConfirmGoods)
+            //            {
+            //                return "apply_refund:申请退款";
+            //            }
             return "";
         }
     }

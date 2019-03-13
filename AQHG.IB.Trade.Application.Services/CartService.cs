@@ -1,20 +1,20 @@
-﻿using AQHG.Infrastructure.Common.Core;
-using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.WL.Domain.ValueObjects;
+﻿using AQHG.Domain.ValueObjects;
 using AQHG.IB.Trade.Application.DTOs;
+using AQHG.IB.Trade.Application.DTOs.Cart;
 using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.Domain;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
+using AQHG.IB.ValueObjects;
+using AQHG.Infrastructure.Common.Core;
+using AQHG.Infrastructure.Interfaces.Core;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AQHG.Domain.ValueObjects;
-using AQHG.IB.Trade.Application.DTOs.Cart;
-using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.Services
 {
@@ -24,14 +24,14 @@ namespace AQHG.IB.Trade.Application.Services
         private readonly ICartRepository _cartRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IWorkContext _workContext;
-        private readonly IDistributionService _distributionService;
+        private readonly IShopService _distributionService;
 
         private readonly ConsulUserLvConfig _userLvConfig;
         public CartService(IUnitOfWork unitOfWork,
             ICartRepository cartRepository,
             ICommodityService commodityService,
             IWorkContext workContext,
-            IDistributionService distributionService,
+            IShopService distributionService,
             IOptionsSnapshot<ConsulUserLvConfig> userLvConfig)
         {
             _unitOfWork = unitOfWork;
@@ -89,7 +89,7 @@ namespace AQHG.IB.Trade.Application.Services
                     var item = Mapper.Map<ItemInCartModel>(updateCatItem);
                     item.Num = cart.Num;
                     item.CartId = cart.Id;
-                    var baseItem = await _commodityService.GetItemsByItemIds(new List<long> { item.ItemId });
+                    var baseItem = await _commodityService.GetBySkuIds(new List<long> { item.SkuId });
                     if (item.ApproveStatus != ApproveStatus.Onsale)
                     {
                         item.ItemCode = Code.OutSale;
@@ -162,7 +162,7 @@ namespace AQHG.IB.Trade.Application.Services
             var item = Mapper.Map<ItemInCartModel>(updateCatItem);
             item.Num = cart.Num;
             item.CartId = cart.Id;
-            var baseItem = await _commodityService.GetItemsByItemIds(new List<long> { item.ItemId });
+            var baseItem = await _commodityService.GetBySkuIds(new List<long> { item.SkuId });
             if (item.ApproveStatus != ApproveStatus.Onsale)
             {
                 item.ItemCode = Code.OutSale;
@@ -264,7 +264,7 @@ namespace AQHG.IB.Trade.Application.Services
                 {
                     var skuIds = shopCarts.Select(x => x.SkuId).ToList();
                     var itemSkus =  await _commodityService.GetBySkuIds(skuIds, userId, true);
-                    itemSkus.ForEach(i=>i.CashCommission = i.IsFenxiao ? i.Price * JsonConvert.DeserializeObject<Dictionary<string, int>>(i.CommissionRate)["1"] / 100m * JsonConvert.DeserializeObject<Dictionary<string, int>>(_userLvConfig.UserCommissionRate)["1"] / 100m : 0);
+                    
                     var items = Mapper.Map<List<ItemInCartModel>>(itemSkus);
                     if (items.Count > 0)
                     {
@@ -278,7 +278,7 @@ namespace AQHG.IB.Trade.Application.Services
                                 item.Num = x.Num;
                                 item.CartId = x.Id;
                                 item.CartPrice = x.Price;
-                                var baseItem = await _commodityService.GetItemsByItemIds(new List<long> { item.ItemId });
+                                var baseItem = await _commodityService.GetBySkuIds(new List<long> { item.SkuId });
                                 if (item.ApproveStatus != ApproveStatus.Onsale)
                                 {
                                     item.ItemCode = Code.OutSale;
@@ -388,7 +388,7 @@ namespace AQHG.IB.Trade.Application.Services
                                 item.Num = x.Num;
                                 item.CartId = x.Id;
                                 item.CartPrice = x.Price;
-                                var baseItem = await _commodityService.GetItemsByItemIds(new List<long> { item.ItemId });
+                                var baseItem = await _commodityService.GetBySkuIds(new List<long> { item.SkuId });
                                 if (item.ApproveStatus != ApproveStatus.Onsale)
                                 {
                                     item.ItemCode = Code.OutSale;

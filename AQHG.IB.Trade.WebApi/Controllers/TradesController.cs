@@ -1,18 +1,18 @@
 ﻿using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
-using AQHG.IB.Trade.Application.DTOs.Commission;
 using AQHG.IB.Trade.Application.DTOs.Trade;
 using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.Domain.ValueObjects;
 using AQHG.Infrastructure.Middleware.Core;
 using AQHG.Infrastructure.Swagger.Core;
-using AQHG.WL.Domain.ValueObjects;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AQHG.WL.Trade.DTOs;
+using AQHG.IB.ValueObjects;
+
 
 namespace AQHG.IB.Trade.WebApi.Controllers
 {
@@ -257,12 +257,12 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 		}
 
 		//        [AllowAnonymous]
-		[Route("trade.inside.orders.get")]
-		[HttpGet]
-		public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
-		{
-			return await _tradeService.GetTradeOrders(tradeId);
-		}
+//		[Route("trade.inside.orders.get")]
+//		[HttpGet]
+//		public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
+//		{
+//			return await _tradeService.GetTradeOrders(tradeId);
+//		}
 
         [Route("trade.inside.orders.info.get")]
         [HttpGet]
@@ -285,12 +285,12 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			return await _tradeService.GetAmount(tradeIds);
 		}
 
-	    [Route("trade.inside.pay.info.get")]
-	    [HttpGet]
-	    public async Task<List<TradePayInfoDTO>> GetTradeInfo(string tradeIds)
-	    {
-	        return await _tradeService.GetTradePayInfo(tradeIds);
-	    }
+//	    [Route("trade.inside.pay.info.get")]
+//	    [HttpGet]
+//	    public async Task<List<TradePayInfoDTO>> GetTradeInfo(string tradeIds)
+//	    {
+//	        return await _tradeService.GetTradePayInfo(tradeIds);
+//	    }
 
 		#endregion
 	}

@@ -1,7 +1,5 @@
-﻿using AQHG.Infrastructure.Interfaces.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.WL.Fund.MessageModels;
-using AQHG.IB.Trade.Repository.Interfaces;
+﻿using AQHG.IB.Trade.Repository.Interfaces;
+using AQHG.Infrastructure.Interfaces.Core;
 using Microsoft.EntityFrameworkCore;
 using RawRabbit;
 using System;
@@ -40,22 +38,6 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 throw new ArgumentException("退款对应交易数据不存在");
             }
             await refund.AgreeRefund();
-            // to do 余额抵扣退款
-            if (refund.CashBalanceFee != 0)
-            {
-                var refundAmount = refund.CashBalanceFee;
-                //可退金额小于等于抵扣余额先退余额
-                if (refund.RefundFee <= refund.CashBalanceFee) {
-                    refundAmount = refund.RefundFee;
-                }
-                await _busClient.PublishAsync(new CashBalanceRestoreModel()
-                {
-                    FundOperateType = FundOperateType.BalanceIn,
-                    UserId = refund.BuyerId,
-                    TradeId = refund.TradeId,
-                    Amount = refundAmount,
-                });
-            }
             return refund;
         }
     }

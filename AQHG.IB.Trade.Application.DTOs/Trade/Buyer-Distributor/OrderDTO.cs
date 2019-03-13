@@ -1,7 +1,5 @@
-﻿using AQHG.IB.Trade.Domain.ValueObjects;
+﻿using AQHG.IB.ValueObjects;
 using Newtonsoft.Json;
-using System;
-using AQHG.WL.Domain.ValueObjects;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {

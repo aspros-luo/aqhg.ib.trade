@@ -4,12 +4,10 @@ using AQHG.IB.Trade.Domain.ValueObjects;
 using AQHG.IB.Trade.Hangfire.WebApi.Filters;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
-using AQHG.IB.Trade.ServiceAgent.Interfaces;
+using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Configuration;
 using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
-using AQHG.WL.Domain.ValueObjects;
-using AQHG.WL.Log.MessageModels;
 using Hangfire;
 using Hangfire.MemoryStorage;
 using Microsoft.AspNetCore.Builder;
@@ -110,8 +108,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
             RecurringJob.AddOrUpdate(() => ConfirmGoodsWithTimeout(), Cron.MinuteInterval(3));
             RecurringJob.AddOrUpdate(() => BuyerRefundWithTimeOut(), Cron.MinuteInterval(3));
             RecurringJob.AddOrUpdate(() => AddTrace(), Cron.HourInterval(6));
-            RecurringJob.AddOrUpdate(() => FundSettle(), Cron.HourInterval(1));
-            RecurringJob.AddOrUpdate(() => RateTrade(), Cron.DayInterval(15));
+//            RecurringJob.AddOrUpdate(() => RateTrade(), Cron.DayInterval(15));
 
             //            BackgroundJob.Enqueue(() => ComformAmount());
         }
@@ -149,14 +146,14 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                     }
                     else
                     {
-                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单数据保存失败（支付超时时）", ErrorMsg = "" });
+//                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单数据保存失败（支付超时时）", ErrorMsg = "" });
                     }
                 }
                 Console.WriteLine("PayWithTimeOut!");
             }
             catch (Exception ex)
             {
-                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单处理失败（支付超时时）", ErrorMsg = ex.Message });
+//                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单处理失败（支付超时时）", ErrorMsg = ex.Message });
             }
         }
 
@@ -188,14 +185,14 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                     }
                     else
                     {
-                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单数据保存失败（确认收货超时时）", ErrorMsg = "" });
+//                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单数据保存失败（确认收货超时时）", ErrorMsg = "" });
                     }
                 }
                 Console.WriteLine("ConfirmGoodsWithTimeout!");
             }
             catch (Exception ex)
             {
-                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单处理失败（确认收货超时时）", ErrorMsg = ex.StackTrace });
+//                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单处理失败（确认收货超时时）", ErrorMsg = ex.StackTrace });
             }
         }
 
@@ -227,14 +224,14 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                 {
                     if (!await unitOfWork.CommitAsync())
                     {
-                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", refundIds), Memo = "退款数据保存失败（买家处理超时时）", ErrorMsg = "" });
+//                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", refundIds), Memo = "退款数据保存失败（买家处理超时时）", ErrorMsg = "" });
                     }
                 }
                 Console.WriteLine("BuyerRefundWithTimeOut!");
             }
             catch (Exception ex)
             {
-                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", refundIds), Memo = "退款处理失败（买家处理超时时）", ErrorMsg = ex.Message });
+//                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", refundIds), Memo = "退款处理失败（买家处理超时时）", ErrorMsg = ex.Message });
             }
         }
 
@@ -250,7 +247,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
             }
             catch (Exception ex)
             {
-                await busClient.PublishAsync(new OperationLogModel { Memo = "获取物流流转信息失败（定时执行时）", ErrorMsg = ex.Message });
+//                await busClient.PublishAsync(new OperationLogModel { Memo = "获取物流流转信息失败（定时执行时）", ErrorMsg = ex.Message });
             }
         }
 
@@ -270,46 +267,32 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
 //            }
 //        }
 
-        public static async Task FundSettle()
-        {
-            var busClient = ServiceLocator.Instance.GetService<IBusClient>();
-            var fundService = ServiceLocator.Instance.GetService<IFundService>();
-            try
-            {
-                await fundService.HangFireFundSettle();
-                Console.WriteLine("FundSettle!");
-            }
-            catch (Exception ex)
-            {
-                await busClient.PublishAsync(new OperationLogModel { Memo = "确认资金到账失败（定时执行时）", ErrorMsg = ex.StackTrace });
-            }
-        }
 
-        public static async Task RateTrade()
-        {
-            var busClient = ServiceLocator.Instance.GetService<IBusClient>();
-            var tradeRateService = ServiceLocator.Instance.GetService<ITradeRateService>();
-            var userService = ServiceLocator.Instance.GetService<IUserService>();
-            var tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
-            try
-            {
-                var trades = await tradeRepository.GetAll().Include(x => x.Orders).Where(x => x.Status == TradeStatus.TradeFinished && x.GmtModified < DateTime.Now.AddDays(15) && !x.BuyerDeleted && !x.SellerDeleted).ToListAsync();
-                var rateTradeModels= new List<RateTradeModel>();
-                foreach (var trade in trades)
-                {
-                    rateTradeModels.AddRange(trade.Orders.Select(order => new RateTradeModel()
-                    {
-                        UserId = order.BuyerId, Nick = order.BuyerNick, Avatar = userService.GetUser(order.BuyerId).Result.Avatar, TradeId = trade.TradeId, OrderId = order.OrderId, ItemId = order.ItemId, Properties = order.PropertiesName, SkuId = order.SkuId, PicUrl = order.PicUrl,Title = order.Title
-                    }));
-                }
-                await tradeRateService.RateTradeWithTimeOut(rateTradeModels);
-                Console.WriteLine("Rate Trade!");
-            }
-            catch (Exception ex)
-            {
-                await busClient.PublishAsync(new OperationLogModel { Memo = "自动评价（定时执行时）", ErrorMsg = ex.StackTrace });
-            }
-        }
+//        public static async Task RateTrade()
+//        {
+//            var busClient = ServiceLocator.Instance.GetService<IBusClient>();
+//            var tradeRateService = ServiceLocator.Instance.GetService<ITradeRateService>();
+//            var userService = ServiceLocator.Instance.GetService<IUserService>();
+//            var tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
+//            try
+//            {
+//                var trades = await tradeRepository.GetAll().Include(x => x.Orders).Where(x => x.Status == TradeStatus.TradeFinished && x.GmtModified < DateTime.Now.AddDays(15) && !x.BuyerDeleted && !x.SellerDeleted).ToListAsync();
+//                var rateTradeModels= new List<RateTradeModel>();
+//                foreach (var trade in trades)
+//                {
+//                    rateTradeModels.AddRange(trade.Orders.Select(order => new RateTradeModel()
+//                    {
+//                        UserId = order.BuyerId, Nick = order.BuyerNick, Avatar = userService.GetUser(order.BuyerId).Result.Avatar, TradeId = trade.TradeId, OrderId = order.OrderId, ItemId = order.ItemId, Properties = order.PropertiesName, SkuId = order.SkuId, PicUrl = order.PicUrl,Title = order.Title
+//                    }));
+//                }
+//                await tradeRateService.RateTradeWithTimeOut(rateTradeModels);
+//                Console.WriteLine("Rate Trade!");
+//            }
+//            catch (Exception ex)
+//            {
+////                await busClient.PublishAsync(new OperationLogModel { Memo = "自动评价（定时执行时）", ErrorMsg = ex.StackTrace });
+//            }
+//        }
 
         class RateTradeModel
         {
