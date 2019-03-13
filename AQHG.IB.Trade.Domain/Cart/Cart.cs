@@ -1,19 +1,18 @@
-﻿using AQHG.IB.Trade.Domain.ValueObjects;
-using AQHG.Framework.Domain.Core;
+﻿using AQHG.Framework.Domain.Core;
+using AQHG.IB.Trade.ServiceAgent;
+using AQHG.Infrastructure.IoC.Core;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Threading.Tasks;
-using AQHG.IB.Trade.ServiceAgent;
-using AQHG.Infrastructure.IoC.Core;
 
 namespace AQHG.IB.Trade.Domain
 {
-	public class Cart : IAggregateRoot
+    public class Cart : IAggregateRoot
 	{
 		public Cart()
 		{ }
 
-		public Cart(long buyerId, long itemId, long skuId, long shopId, int num, string itemTittle, decimal price = 0)
+		public Cart(long buyerId, long itemId, long skuId, long shopId, int num, string itemTittle, decimal price)
 		{
 			if (skuId < 1)
 			{
@@ -27,11 +26,11 @@ namespace AQHG.IB.Trade.Domain
 			{
 				throw new ArgumentException("商品数量必须大于0");
 			}
-			this.BuyerId = buyerId;
-			this.ItemId = itemId;
-			this.SkuId = skuId;
-			this.ShopId = shopId;
-			this.Num = num;
+			BuyerId = buyerId;
+			ItemId = itemId;
+			SkuId = skuId;
+			ShopId = shopId;
+			Num = num;
 			Price = price;
 			ItemTittle = itemTittle;
 		}
@@ -60,30 +59,30 @@ namespace AQHG.IB.Trade.Domain
 
 		public async Task UpdateNum(int num)
 		{
-			this.Num += num;
+			Num += num;
 			if (num > 0)
 			{
-				var quantity = await ServiceLocator.Instance.GetService<ICommodityService>().GetStock(this.SkuId);
-				if (this.Num > quantity)
+				var item = await ServiceLocator.Instance.GetService<ICommodityService>().GetBySkuId(SkuId);
+				if (Num > item.SkuQuantity)
 				{
-					throw new Exception("商品库存不足");
+					throw new Exception("商品SKU库存不足");
 				}
 			}
 			else
 			{
-				if (this.Num < 1)
+				if (Num < 1)
 				{
 					throw new Exception("商品数量至少为1");
 				}
 			}
-			this.GmtModified = DateTime.Now;
+			GmtModified = DateTime.Now;
 		}
 
 		public void UpdateSku(long skuId, int num)
 		{
-			this.SkuId = skuId;
-			this.Num = num;
-			this.GmtModified = DateTime.Now;
+			SkuId = skuId;
+			Num = num;
+			GmtModified = DateTime.Now;
 		}
 	}
 }

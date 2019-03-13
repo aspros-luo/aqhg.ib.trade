@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AQHG.IB.DTOs" Version="0.0.5" />
+    <PackageReference Include="AQHG.IB.DTOs" Version="0.0.6" />
     <PackageReference Include="AQHG.Infrastructure.Common.Core" Version="1.2.6" />
     <PackageReference Include="AQHG.Infrastructure.Flurl" Version="1.1.1" />
     <PackageReference Include="AQHG.Infrastructure.Flurl.Http" Version="1.1.1" />

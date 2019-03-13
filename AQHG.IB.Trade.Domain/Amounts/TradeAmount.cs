@@ -76,16 +76,7 @@ namespace AQHG.IB.Trade.Domain
         /// 如果主订单有多笔子订单 payment = 各子订单的实付金额之和 + 货到付款服务费(如果是货到付款订单) + 邮费 - 主订单的系统级优惠
         /// </summary>
         public decimal Payment { get; protected set; }
-
-        /// <summary>
-        /// 交易佣金。精确到2位小数;单位:元。
-        /// </summary>
-        public decimal CommissionFee { get; protected set; }
-        /// <summary>
-        /// 佣金详情
-        /// </summary>
-        public string TotalCommissionDetail { get; private set; }=string.Empty;
-
+        
         public virtual List<OrderAmount> OrderAmounts { get; set; }
 
         #endregion

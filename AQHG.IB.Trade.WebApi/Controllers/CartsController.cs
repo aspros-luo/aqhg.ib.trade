@@ -1,18 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using AQHG.IB.Trade.Application.DTOs;
+using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.Infrastructure.Middleware.Core;
 using AQHG.Infrastructure.Swagger.Core;
-using AQHG.IB.Trade.Application.DTOs;
-using AQHG.IB.Trade.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading.Tasks;
-using AQHG.IB.Trade.Application.DTOs.Cart;
 
 namespace AQHG.IB.Trade.WebApi.Controllers
 {
-	[Authorize]
+    [Authorize]
 	[Route(Program.TradeServiceName + "/" + Program.Version)]
 	public class CartsController : WebApiController
 	{
@@ -28,7 +25,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 		[CustomSwaggerResponse("cart_num", typeof(int))]
 		public async Task<IActionResult> PostCart([FromBody]PostCartDTO cart)
 		{
-			var result = await _cartService.PostCart(cart.ItemId, cart.SkuId, cart.ShopId, cart.Num, cart.Price, cart.ItemTittle);
+			var result = await _cartService.AddCart(cart.ItemId, cart.SkuId, cart.Num, cart.Price, cart.ItemTittle);
 			if (result.IsSuccess)
 			{
 				return Ok(new { cart_num = result.Data, is_success = true });
@@ -41,12 +38,8 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 		[CustomSwaggerResponse()]
 		public async Task<IActionResult> DeleteItem(string cartIds)
 		{
-			var result = await _cartService.DeleteItem(cartIds.Split(',').Select(long.Parse).ToList());
-			if (result.IsSuccess)
-			{
-				return Success();
-			}
-			return Fail(result.Message);
+			var result = await _cartService.RemoveCart(cartIds.Split(',').Select(long.Parse).ToList());
+			return result.IsSuccess ? Success() : Fail(result.Message);
 		}
 
 		[Route("trade.page.cart.num.update")]
@@ -83,21 +76,12 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			var cartDto = await _cartService.GetItemList();
 			return Ok(cartDto);
 		}
-		[Route("trade.page.cart.list")]
-		[HttpGet]
-		[CustomSwaggerResponse("cartDto", typeof(CartModel), IsList = true)]
-		public async Task<IActionResult> GetCarts()
-		{
-			var cartDto = await _cartService.GetSpliteCarts();
-			return Ok(cartDto);
-		}
-
+		
 		[Route("trade.page.cart.count")]
 		[HttpGet]
 		[CustomSwaggerResponse("cart_num", typeof(int))]
 		public async Task<IActionResult> GetItemCount()
 		{
-			var t = HttpContext.Request.Headers;
 			return Ok(new { cart_num = await _cartService.GetItemCount() });
 		}
 	}

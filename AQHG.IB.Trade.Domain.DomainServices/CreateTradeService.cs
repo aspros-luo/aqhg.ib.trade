@@ -55,9 +55,10 @@ namespace AQHG.IB.Trade.Domain.DomainServices
             {
                 var item = itemSkus.FirstOrDefault(x => x.SkuId == buildTrade.SkuId);
                 if (item == null) return SubmitResult.Fail("商品不存在");
-                if (item.Quantity < 1) return SubmitResult.Fail($"商品{item.SkuId}暂无库存");
+                if (item.ItemQuantity < 1) return SubmitResult.Fail($"商品{item.ItemQuantity}暂无库存");
+                if (item.SkuQuantity < 1) return SubmitResult.Fail($"商品{item.SkuId}暂无库存");
                 if (item.ApproveStatus != ApproveStatus.Onsale) return SubmitResult.Fail($"商品{item.Title}已下架");
-                if (item.Quantity < buildTrade.Num) return SubmitResult.Fail($"商品{item.Title}库存不足");
+                if (item.SkuQuantity < buildTrade.Num) return SubmitResult.Fail($"商品{item.Title}库存不足");
                 var buildItem = Mapper.Map<BuildItem>(item);
                 buildItem.Num = buildTrade.Num;
                 resultItems.Add(buildItem);

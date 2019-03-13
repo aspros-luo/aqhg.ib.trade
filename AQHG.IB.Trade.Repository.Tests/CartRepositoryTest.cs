@@ -26,35 +26,5 @@ namespace AQHG.IB.Trade.Repository.Tests
             _cartRepository = ServiceLocator.Instance.GetService<ICartRepository>();
             _commodityService = ServiceLocator.Instance.GetService<ICommodityService>();
         }
-
-        [Fact]
-        public async Task GetCarts()
-        {
-            var carts = await _cartRepository.GetByBuyerId(buyerId).ToListAsync();
-            Assert.NotNull(carts);
-            var skuIds = carts.Select(x => x.SkuId).ToList();
-            var items = Mapper.Map<List<CartItemDTO>>(await _commodityService.GetBySkuIds(skuIds));
-            Assert.NotNull(items);
-
-            var cartDTO = new CartDTO();
-            if (items.Count > 0)
-            {
-                var invalidItems = new List<CartItemDTO>();
-                items.ForEach(x =>
-                {
-                    var num = carts.Where(c => c.SkuId == x.SkuId).Select(c => c.Num).FirstOrDefault();
-                    x.Num = num;
-                    if (x.ApproveStatus != ApproveStatus.Onsale || x.Quantity < num)
-                    {
-                        x.CartStatus = "¿â´æ²»×ã";
-                        invalidItems.Add(x);
-                        items.Remove(x);
-                    }
-                });
-                cartDTO.Items = items;
-            }
-
-            Console.WriteLine(JsonConvert.SerializeObject(cartDTO));
-        }
     }
 }

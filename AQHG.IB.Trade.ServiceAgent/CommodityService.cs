@@ -15,12 +15,12 @@ namespace AQHG.IB.Trade.ServiceAgent
             _flurlClient = new FlurlClient();
         }
 
-        public async Task<int> GetStock(long skuId)
-        {
-            return await $"{_serverUrl}/item.inside.sku.stock.get?skuId={skuId}".WithClient(_flurlClient).GetJsonAsync<int>();
-        }
+//        public async Task<int> GetStock(long skuId)
+//        {
+//            return await $"{_serverUrl}/item.inside.sku.stock.get?skuId={skuId}".WithClient(_flurlClient).GetJsonAsync<int>();
+//        }
 
-        public async Task<ItemDTO> Get(long skuId)
+        public async Task<ItemDTO> GetBySkuId(long skuId)
         {
             return await $"{_serverUrl}/item.inside.sku.get?skuId={skuId}".WithClient(_flurlClient).GetJsonAsync<ItemDTO>();
         }

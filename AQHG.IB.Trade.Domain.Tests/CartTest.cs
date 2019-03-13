@@ -30,12 +30,11 @@ namespace AQHG.IB.Trade.Domain.Tests
 			{
 				ItemId = 111,
 				SkuId = 22222,
-				ShopId = 1,
 				Num = 2,
 				ItemTittle = "ÒÂ·þ"
 			};
 
-			var cart = await _cartRepository.Get(buyerId, cartDTO.ItemId, cartDTO.SkuId).FirstOrDefaultAsync();
+			var cart = await _cartRepository.Get(buyerId, cartDTO.ItemId, cartDTO.SkuId,0).FirstOrDefaultAsync();
 			if (cart != null)
 			{
 				await cart.UpdateNum(cartDTO.Num);
@@ -43,7 +42,7 @@ namespace AQHG.IB.Trade.Domain.Tests
 			}
 			else
 			{
-				cart = new Cart(buyerId, cartDTO.ItemId, cartDTO.SkuId, cartDTO.ShopId, cartDTO.Num, cartDTO.ItemTittle);
+				cart = new Cart(buyerId, cartDTO.ItemId, cartDTO.SkuId, 0, cartDTO.Num, cartDTO.ItemTittle,0);
 				await _unitOfWork.RegisterNew(cart);
 			}
 			Assert.True(await _unitOfWork.CommitAsync());

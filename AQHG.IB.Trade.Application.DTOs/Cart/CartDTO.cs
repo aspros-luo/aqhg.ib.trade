@@ -1,14 +1,22 @@
 ﻿using AQHG.IB.DTOs;
 using System.Collections.Generic;
+using AQHG.IB.Trade.Application.DTOs.Cart;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {
     public class CartDTO
     {
-        public List<CartItemDTO> Items { get; set; } = new List<CartItemDTO>();
+        public List<SplitCartDTO> SplitCarts { get; set; }
+    }
 
-        public List<CartItemDTO> InvalidItems { get; set; } = new List<CartItemDTO>();
+    public class SplitCartDTO
+    {
+        public List<ItemInCartModel> Items { get; set; } = new List<ItemInCartModel>();
 
-        public ShopDTO Shop { get; set; }
+        public List<ItemInCartModel> InvalidItems { get; set; } = new List<ItemInCartModel>();
+
+        public long ShopId { get; set; }
+
+        public string ShopName { get; set; }
     }
 }
