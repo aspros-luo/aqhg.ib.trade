@@ -6,10 +6,6 @@ namespace AQHG.IB.Trade.Application.DTOs.BuildTrade
     public class BuildTradeDTO
     {
         /// <summary>
-        /// 是否首单
-        /// </summary>
-        public decimal ToatlFirstOrderCommission { get; set; }
-        /// <summary>
         /// 邮费
         /// </summary>
         public decimal TotalPostFee { get; set; } = 0;
@@ -21,10 +17,6 @@ namespace AQHG.IB.Trade.Application.DTOs.BuildTrade
         /// 总金额
         /// </summary>
         public decimal AllTotalFee { get; set; }
-        /// <summary>
-        /// 返佣
-        /// </summary>
-        public decimal Commission { get; set; }
         /// <summary>
         /// 构建交易列表
         /// </summary>

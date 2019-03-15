@@ -9,14 +9,12 @@ namespace AQHG.IB.Trade.Application.DTOs.Trade
         public bool IsFromCart { get; set; }
 
         public bool OwnDelivery { get; set; } = false;
-        /// <summary>
-        /// 余额抵扣 2018-08-02
-        /// </summary>
-        public decimal CashBalanceFee { get; set; }
-
+ 
         public List<SplitTrade> SplitTrades { get; set; }
 
-        public PostTradeShippingAddressDTO TradeShippingAddress { get; set; }
+//        public PostTradeShippingAddressDTO TradeShippingAddress { get; set; }
+
+        public PostTradeContactDTO TradeContact { get; set; }
     }
 
     public class SplitTrade
@@ -34,14 +32,7 @@ namespace AQHG.IB.Trade.Application.DTOs.Trade
         /// 总金额
         /// </summary>
         public decimal TotalFee { get; set; }
-        /// <summary>
-        /// 返佣
-        /// </summary>
-        public decimal Commission { get; set; }
-       
         public string Memo { get; set; }
-        public long DistributorId { get; set; }
-        public string DistributorName { get; set; }
         public long SellerId { get; set; }
         public long ShopId { get; set; }
         public string ShopName { get; set; }

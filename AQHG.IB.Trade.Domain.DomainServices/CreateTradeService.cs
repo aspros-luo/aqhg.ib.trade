@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AQHG.IB.Trade.Domain.Trade;
 
 namespace AQHG.IB.Trade.Domain.DomainServices
 {
@@ -106,7 +107,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
                 //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
 
-                var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList(), splitTrade.DistributorId, true);
+                var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
                 if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
 
                 var orders = new List<Order>();
@@ -122,20 +123,21 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     }
                 }
 
-                if (items.Any(x => x.TradeModel == TradeModel.Bonded))
-                {
-                    if (string.IsNullOrWhiteSpace(createTrade.TradeShippingAddress.IdentityId))
-                    {
-                        throw new ArgumentException("请填写清关信息");
-                    }
-                    if (orders.Sum(x => x.Price * x.Num + x.PostFee) >= 2000)
-                    {
-                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
-                    }
-                }
-                var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
+//                if (items.Any(x => x.TradeModel == TradeModel.Bonded))
+//                {
+//                    if (string.IsNullOrWhiteSpace(createTrade.TradeShippingAddress.IdentityId))
+//                    {
+//                        throw new ArgumentException("请填写清关信息");
+//                    }
+//                    if (orders.Sum(x => x.Price * x.Num + x.PostFee) >= 2000)
+//                    {
+//                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
+//                    }
+//                }
+//                var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
+                var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
                 var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
-                    orders, shippingAddress,
+                    orders, contact,
                     splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
                     0, createTrade.OwnDelivery, splitTrade.Memo);
                 trades.Add(trade);

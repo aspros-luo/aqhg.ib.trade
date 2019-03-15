@@ -10,10 +10,9 @@ namespace AQHG.IB.Trade.Domain
         public TradeShippingAddress()
         { }
 
-        public TradeShippingAddress(long tradeId, string receiverName, string state, string city, string district,
+        public TradeShippingAddress(string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId)
         {
-            this.TradeId = tradeId;
             this.ReceiverName = receiverName;
             this.State = state;
             this.City = city;

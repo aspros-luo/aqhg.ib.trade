@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using AQHG.IB.Trade.Domain;
+using AQHG.IB.Trade.Domain.Trade;
 
 namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
 {
@@ -66,6 +67,7 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.Feature).HasColumnName("feature");
             builder.HasMany(i => i.Orders).WithOne(i => i.Trade).HasForeignKey(i => i.TradeId);
             builder.HasOne(i => i.ShippingAddress).WithOne(i => i.Trade).HasForeignKey<TradeShippingAddress>(x => x.TradeId);
+            builder.HasOne(i => i.Contact).WithOne(i => i.Trade).HasForeignKey<TradeContact>(x => x.TradeId);
         }
     }
 }

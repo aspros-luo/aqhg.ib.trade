@@ -24,6 +24,9 @@ namespace AQHG.IB.Trade.Application.Interfaces
 
         Task<SubmitResult> ConfirmDelivery(long tradeId, string orderIds, bool isPartCosign, string shipingNo, string logisticsCompany, ShippingType shippingType);
 
+        Task<SubmitResult> AddTradeAddress(long tradeId, string receiverName, string state, string city, string district,
+            string address, string zip, string mobile, string phone, string identityId);
+
         Task<SubmitResult> ConfirmGoods(long tradeId);
 
         Task<SubmitResult> AdjustedAmount(long tradeId, decimal adjustFee, string postFee);

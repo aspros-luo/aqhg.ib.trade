@@ -1,0 +1,21 @@
+﻿using AQHG.Framework.Domain.Core;
+
+namespace AQHG.IB.Trade.Domain.Trade
+{
+    public class TradeContact : IEntity
+    {
+        public TradeContact(){}
+
+        public TradeContact(string contactName, string mobile)
+        {
+            ContactName = contactName;
+            Mobile = mobile;
+        }
+        public long Id { get; }
+        public long TradeId { get; set; }
+        public string ContactName { get; set; }
+        public string Mobile { get; set; }
+
+        public virtual Trade Trade { get; protected set; }
+    }
+}

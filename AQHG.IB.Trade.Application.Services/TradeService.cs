@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AQHG.IB.Trade.Domain;
 
 namespace AQHG.IB.Trade.Application.Services
 {
@@ -84,23 +85,19 @@ namespace AQHG.IB.Trade.Application.Services
         /// <returns></returns>
         public async Task<SubmitResult> CreateTrade(PostCreateTrade createTrade)
         {
+            var buyerId = await _workContext.GetUserId();
+            var shopId = await _workContext.Get<long>("shopId");
             var tradeIds = new List<long>();
             var trades = await _createTradeService.CreateTrade(createTrade);
             try
             {
-                trades.ForEach(async x => { tradeIds.Add(x.Id); await _unitOfWork.RegisterNew(x); });
-                //                foreach (var trade in trades)
-                //                {
-                //                    tradeIds.Add(trade.Id);
-                //                    await _unitOfWork.RegisterNew(trade);
-                //                }
+                trades.ForEach(async x => 
+                {
+                    tradeIds.Add(x.Id);
+                    await _unitOfWork.RegisterNew(x);
+                });
                 if (await _unitOfWork.CommitAsync())
                 {
-                    //                    if (trades.Any(t => JsonConvert.DeserializeObject<FirstOrderModel>(t.Feature).FirstOrder))
-                    //                    {
-                    //                        var userId = await _workContext.GetUserId();
-                    //                        await _busClient.PublishAsync(new UserCreateFirstOrderModel { UserId = userId, HasTrade = true });
-                    //                    }
                     var totalAmount = trades.Sum(trade => trade.Payment);
                     if (createTrade.IsFromCart)
                     {
@@ -109,7 +106,7 @@ namespace AQHG.IB.Trade.Application.Services
                         {
                             splitTrade.Items.ForEach(item => skuIds.Add(item.SkuId));
                         });
-                        var carts = await _cartRepository.GetBySkuIds(await _workContext.GetUserId(), skuIds).ToListAsync();
+                        var carts = await _cartRepository.GetBySkuIds(buyerId, skuIds,shopId).ToListAsync();
                         if (carts.Count > 0)
                         {
                             await _unitOfWork.RegisterRangeDeleted(carts);
@@ -120,13 +117,11 @@ namespace AQHG.IB.Trade.Application.Services
                 }
                 else
                 {
-                   
                     return SubmitResult.Fail("创建交易失败");
                 }
             }
             catch (Exception ex)
             {
-                
 //                await _busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), CurrentUserId = await _workContext.GetUserId(), Memo = "交易/订单数据持久化失败（创建交易时）", ErrorMsg = ex.Message });
                 return SubmitResult.Fail("创建交易失败");
             }
@@ -146,13 +141,8 @@ namespace AQHG.IB.Trade.Application.Services
                 }
                 catch (Exception ex)
                 {
-//                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（取消交易时）", ErrorMsg = ex.Message });
                     return SubmitResult.Fail($"取消交易失败: {ex.Message}");
                 }
-                //                if (JsonConvert.DeserializeObject<FirstOrderModel>(trade.Feature).FirstOrder)
-                //                {
-                //                    await _busClient.PublishAsync(new UserCreateFirstOrderModel { UserId = userId, HasTrade = false });
-                //                }
                 return SubmitResult.Success();
             }
             return SubmitResult.Fail("交易数据不存在");
@@ -196,6 +186,20 @@ namespace AQHG.IB.Trade.Application.Services
             return SubmitResult.Fail("交易数据不存在");
         }
 
+        public async Task<SubmitResult> AddTradeAddress(long tradeId, string receiverName, string state, string city, string district,
+            string address, string zip, string mobile, string phone, string identityId)
+        {
+            var sellerId = await _workContext.GetUserId();
+            var trade =
+                await _tradeRepository.GetBySeller(sellerId, tradeId)
+                    .Include(t => t.ShippingAddress)
+                    .FirstOrDefaultAsync();
+            if(trade== null) return SubmitResult.Fail("订单数据不存在");
+            trade.AddAddress(receiverName, state, city, district, address, zip, mobile, phone,identityId);
+            await _unitOfWork.RegisterDirty(trade);
+            if(await _unitOfWork.CommitAsync()) return SubmitResult.Success();
+            return SubmitResult.Fail("添加地址失败，请稍后再试");
+        }
         public async Task<SubmitResult> ConfirmGoods(long tradeId)
         {
             var trade = await _tradeRepository.GetByBuyer(await _workContext.GetUserId(), tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
