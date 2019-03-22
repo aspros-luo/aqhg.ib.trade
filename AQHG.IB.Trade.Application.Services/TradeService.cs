@@ -90,12 +90,12 @@ namespace AQHG.IB.Trade.Application.Services
             var shopId = await _workContext.Get<long>("shop_id");
             var tradeIds = new List<long>();
             var trades = await _createTradeService.CreateTrade(createTrade);
-            trades.ForEach(async x =>
+            foreach (var trade in trades)
             {
-                tradeIds.Add(x.Id);
-                await _unitOfWork.RegisterNew(x);
-                Console.WriteLine(JsonConvert.SerializeObject(x));
-            });
+                tradeIds.Add(trade.Id);
+                await _unitOfWork.RegisterNew(trade);
+                Console.WriteLine(JsonConvert.SerializeObject(trade));
+            }
             try
             {
                 if (await _unitOfWork.CommitAsync())
@@ -117,15 +117,11 @@ namespace AQHG.IB.Trade.Application.Services
                     }
                     return SubmitResult.Success(new PayTradeDTO { TradeIds = string.Join(",", tradeIds), Title = trades.FirstOrDefault().Title, TotalAmount = totalAmount });
                 }
-                else
+                foreach (var trade in trades)
                 {
-                    trades.ForEach(async x =>
-                    {
-                        await _commodityService.UpdateInventory(x.ReductionBanlanceAndQuantity());
-                    });
-
-                    return SubmitResult.Fail("创建交易失败");
+                    await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
                 }
+                return SubmitResult.Fail("创建交易失败");
             }
             catch (Exception ex)
             {

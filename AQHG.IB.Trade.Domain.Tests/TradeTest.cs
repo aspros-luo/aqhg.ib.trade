@@ -20,9 +20,7 @@ namespace AQHG.IB.Trade.Domain.Tests
 
         public TradeTest()
         {
-            
             _createTradeService = ServiceLocator.Instance.GetService<ITradeService>();
-
         }
 
         [Fact]
