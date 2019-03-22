@@ -54,7 +54,9 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.GmtModified).HasColumnName("gmt_modified");          
             builder.Property(p => p.InventoryId).HasColumnName("inventory_id");
             builder.Property(p => p.Status);
-            builder.Property(p => p.Feature).HasColumnName("feature");
+
+            builder.HasOne(i => i.Trade).WithMany(i => i.Orders).HasForeignKey(i => i.TradeId);
+     
         }
     }
 }

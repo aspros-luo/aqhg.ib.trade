@@ -14,6 +14,9 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.TradeId).HasColumnName("trade_id");
             builder.Property(p => p.ContactName).HasColumnName("contact_name");
             builder.Property(p => p.Mobile);
+
+
+            builder.HasOne(i => i.Trade).WithOne(i => i.Contact).HasForeignKey<TradeContact>(x => x.TradeId);
         }
     }
 }

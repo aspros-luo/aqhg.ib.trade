@@ -28,6 +28,8 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.IdentityId).HasMaxLength(54).HasColumnName("identity_id");
             builder.Property(p => p.IdentityPicFront).HasMaxLength(384).HasColumnName("identity_pic_front");
             builder.Property(p => p.IdentityPicBack).HasMaxLength(384).HasColumnName("identity_pic_back");
+
+            builder.HasOne(i => i.Trade).WithOne(i => i.ShippingAddress).HasForeignKey<TradeShippingAddress>(x => x.TradeId);
         }
     }
 }
