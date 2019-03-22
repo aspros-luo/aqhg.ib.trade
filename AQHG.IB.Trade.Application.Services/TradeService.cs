@@ -86,7 +86,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<SubmitResult> CreateTrade(PostCreateTrade createTrade)
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shopId");
+            var shopId = await _workContext.Get<long>("shop_id");
             var tradeIds = new List<long>();
             var trades = await _createTradeService.CreateTrade(createTrade);
             try

@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 
 namespace AQHG.IB.Trade.WebApi.Controllers
 {
-    [Authorize]
 	[Route(Program.TradeServiceName + "/" + Program.Version)]
 	public class CartsController : WebApiController
 	{
@@ -20,7 +19,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			_cartService = cartService;
 		}
 
-        [Authorize]
+//        [Authorize]
 		[Route("trade.page.cart.add")]
 		[HttpPost]
 		[CustomSwaggerResponse("cart_num", typeof(int))]

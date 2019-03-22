@@ -48,7 +48,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<SubmitResult> AddCart(long itemId, long skuId, int num, decimal price, string itemTittle)
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shopId");
+            var shopId = await _workContext.Get<long>("shop_id");
             var cart = await _cartRepository.Get(buyerId, itemId, skuId, shopId).FirstOrDefaultAsync();
             if (cart != null)
             {
@@ -113,7 +113,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<SubmitResult> UpdateCartItemSku(long cartId, long skuId, int num)
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shopId");
+            var shopId = await _workContext.Get<long>("shop_id");
             var cart = await _cartRepository.Get(buyerId, cartId).FirstOrDefaultAsync();
             if (cart == null) return SubmitResult.Fail("数据不存在");
 
@@ -177,7 +177,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<CartDTO> GetItemList()
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shopId");
+            var shopId = await _workContext.Get<long>("shop_id");
             var carts = await _cartRepository.GetByBuyerId(buyerId, shopId).OrderByDescending(x => x.GmtModified).ToListAsync();
             //根据用户id获取用户在所有店铺下的sku商品
             //  var carts = await _cartRepository.GetByBuyerId(buyerId).OrderByDescending(x => x.GmtModified).ToListAsync();
@@ -241,7 +241,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<int> GetItemCount()
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shopId");
+            var shopId = await _workContext.Get<long>("shop_id");
             return await _cartRepository.GetByBuyerId(buyerId, shopId).CountAsync();
         }
     }
