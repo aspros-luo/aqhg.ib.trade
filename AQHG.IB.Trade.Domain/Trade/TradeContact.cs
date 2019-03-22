@@ -11,10 +11,10 @@ namespace AQHG.IB.Trade.Domain.Trade
             ContactName = contactName;
             Mobile = mobile;
         }
-        public long Id { get; }
-        public long TradeId { get; set; }
-        public string ContactName { get; set; }
-        public string Mobile { get; set; }
+        public long Id { get; set; }
+        public long TradeId { get;  set; }
+        public string ContactName { get; protected set; }
+        public string Mobile { get; protected set; }
 
         public virtual Trade Trade { get; protected set; }
     }
