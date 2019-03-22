@@ -1,6 +1,7 @@
 ﻿using AQHG.IB.MessageModels.Item;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
 using AQHG.IB.Trade.Application.DTOs.Trade;
+using AQHG.IB.Trade.Domain.Trade;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
 using AQHG.IB.ValueObjects;
@@ -8,14 +9,10 @@ using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Interfaces.Core;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using RawRabbit;
-using RawRabbit.Enrichers.MessageContext.Context;
-using RawRabbit.Operations.MessageSequence;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AQHG.IB.Trade.Domain.Trade;
 
 namespace AQHG.IB.Trade.Domain.DomainServices
 {
@@ -23,19 +20,16 @@ namespace AQHG.IB.Trade.Domain.DomainServices
     {
         private readonly ICommodityService _commodityService;
         private readonly ITradeRepository _tradeRepository;
-        private readonly IBusClient _busClient;
         private readonly IWorkContext _workContext;
         private readonly IUserService _userService;
         public CreateTradeService(
             ICommodityService commodityService,
             ITradeRepository tradeRepository,
-            IBusClient busClient,
             IWorkContext workContext,
             IUserService userService)
         {
             _commodityService = commodityService;
             _tradeRepository = tradeRepository;
-            _busClient = busClient;
             _workContext = workContext;
             _userService = userService;
         }

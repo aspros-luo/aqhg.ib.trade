@@ -1,58 +1,74 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using AQHG.IB.Trade.Application.DTOs;
+using AQHG.IB.Trade.Application.DTOs.Trade;
+using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.BaseTests;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
 using AQHG.Infrastructure.IoC.Core;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+using Xunit;
 
 namespace AQHG.IB.Trade.Domain.Tests
 {
     public class TradeTest : BaseTest
     {
-        private ICreateTradeService _createTradeService;
-        private ICommodityService _commodityService;
-        private ITradeRepository _tradeRepository;
+        private ITradeService _createTradeService;
 
         public TradeTest()
         {
-            _createTradeService = ServiceLocator.Instance.GetService<ICreateTradeService>();
-            _commodityService = ServiceLocator.Instance.GetService<ICommodityService>();
-            _tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
+            
+            _createTradeService = ServiceLocator.Instance.GetService<ITradeService>();
+
         }
 
-//        [Fact]
-//        public async Task Create()
-//        {
-//            var items = new List<ItemTradeDTO>
-//            {
-//                new ItemTradeDTO{ ItemId=1, SkuId=1, Num=4 },
-//                new ItemTradeDTO{ ItemId=1, SkuId=2, Num=2 },
-//                new ItemTradeDTO{ ItemId=2, SkuId=3, Num=5 }
-//            };
-//            var shippingAddressDTO = new PostTradeShippingAddressDTO
-//            {
-//                ReceiverName = "xishuai",
-//                Country = "china",
-//                State = "zhejiang",
-//                City = "hangzhou",
-//                Address = "xxxxxxx",
-//                Mobile = "1234567890"
-//            };
-//            var tradeDTO = new PostTradeDTO
-//            {
-//                //Items = items,
-//                TradeShippingAddress = shippingAddressDTO,
-//                OuterTradeId = "",
-//                //ShopId = 1,
-//                PurchaseAmount = 0,
-//                Commission = 0,
-//                BalancePassword = ""
-//            };
-//
-//            var trade = await _createTradeService.Create(tradeDTO);
-//            await _unitOfWork.RegisterNew(trade);
-//            Assert.True(await _unitOfWork.CommitAsync());
-//        }
+        [Fact]
+        public async Task Create()
+        {
+            var str = @"{
+	""is_from_cart"":""true"",
+	""own_delivery"":""false"",
+	""split_trades"":
+	[
+		{
+                    ""items"": [
+                        {
+                            ""item_id"": 10004362,
+                            ""num"": 2,
+                            ""sku_id"": 7412,
+                            ""trade_model"": 1
+                        },
+                        {
+                            ""item_id"": 10004362,
+                            ""num"": 1,
+                            ""sku_id"": 7413,
+                            ""trade_model"": 1
+                        }
+                    ],
+                    ""outer_trade_id"": ""09e267d4-ca73-4af4-af8c-00665d6afc7e"",
+                    ""post_fee"": 0,
+                    ""seller_id"": 1021,
+                    ""shop_id"": 2,
+                    ""shop_name"": """",
+                    ""memo"":"""",
+                    ""tax_fee"": 0,
+                    ""total_fee"": 6.66
+                }
+	],
+	""trade_contact"":
+	{
+		""contact_name"":""18658130328"",
+		""mobile"":""18658130328""
+	}
+}";
+            var data = JsonConvert.DeserializeObject<PostCreateTrade>(str);
+            var trade = await _createTradeService.CreateTrade(data);
+            await _unitOfWork.RegisterNew(trade);
+            Assert.True(await _unitOfWork.CommitAsync());
+        }
 //
 //        [Fact]
 //        public async Task CancelTrade()
