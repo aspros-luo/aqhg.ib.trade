@@ -6,7 +6,6 @@ using AQHG.Infrastructure.Interfaces.Core;
 using AQHG.Infrastructure.IoC.Core;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Globalization;
 using System.Threading.Tasks;
 
 namespace AQHG.IB.Trade.Domain
@@ -25,7 +24,7 @@ namespace AQHG.IB.Trade.Domain
             string title, string picUrl, decimal price, int num, string propertiesName,
             int taxRate, decimal postFee, ShippingType shippingType, long inventoryId)
         {
-            OrderId = long.Parse(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds.ToString(CultureInfo.InvariantCulture) + skuId + buyerId);
+            OrderId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds  +""+ skuId + buyerId);
             TradeId = tradeId;
             ItemId = itemId;
             SkuId = skuId;
