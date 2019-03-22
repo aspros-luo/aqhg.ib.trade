@@ -90,13 +90,14 @@ namespace AQHG.IB.Trade.Application.Services
             var shopId = await _workContext.Get<long>("shop_id");
             var tradeIds = new List<long>();
             var trades = await _createTradeService.CreateTrade(createTrade);
+            trades.ForEach(async x =>
+            {
+                tradeIds.Add(x.Id);
+                await _unitOfWork.RegisterNew(x);
+                Console.WriteLine(JsonConvert.SerializeObject(x));
+            });
             try
             {
-                trades.ForEach(async x => 
-                {
-                    tradeIds.Add(x.Id);
-                    await _unitOfWork.RegisterNew(x);
-                });
                 if (await _unitOfWork.CommitAsync())
                 {
                     var totalAmount = trades.Sum(trade => trade.Payment);
@@ -107,7 +108,7 @@ namespace AQHG.IB.Trade.Application.Services
                         {
                             splitTrade.Items.ForEach(item => skuIds.Add(item.SkuId));
                         });
-                        var carts = await _cartRepository.GetBySkuIds(buyerId, skuIds,shopId).ToListAsync();
+                        var carts = await _cartRepository.GetBySkuIds(buyerId, skuIds, shopId).ToListAsync();
                         if (carts.Count > 0)
                         {
                             await _unitOfWork.RegisterRangeDeleted(carts);
@@ -122,7 +123,7 @@ namespace AQHG.IB.Trade.Application.Services
                     {
                         await _commodityService.UpdateInventory(x.ReductionBanlanceAndQuantity());
                     });
-                    Console.WriteLine(JsonConvert.SerializeObject(trades));
+
                     return SubmitResult.Fail("创建交易失败");
                 }
             }
@@ -192,7 +193,7 @@ namespace AQHG.IB.Trade.Application.Services
                 }
                 catch (Exception ex)
                 {
-//                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认发货时）", ErrorMsg = ex.Message });
+                    //                    await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认发货时）", ErrorMsg = ex.Message });
                     return SubmitResult.Fail($"确认发货失败: {ex.Message}");
                 }
                 return SubmitResult.Success();
@@ -208,10 +209,10 @@ namespace AQHG.IB.Trade.Application.Services
                 await _tradeRepository.GetBySeller(sellerId, tradeId)
                     .Include(t => t.ShippingAddress)
                     .FirstOrDefaultAsync();
-            if(trade== null) return SubmitResult.Fail("订单数据不存在");
-            trade.AddAddress(receiverName, state, city, district, address, zip, mobile, phone,identityId);
+            if (trade == null) return SubmitResult.Fail("订单数据不存在");
+            trade.AddAddress(receiverName, state, city, district, address, zip, mobile, phone, identityId);
             await _unitOfWork.RegisterDirty(trade);
-            if(await _unitOfWork.CommitAsync()) return SubmitResult.Success();
+            if (await _unitOfWork.CommitAsync()) return SubmitResult.Success();
             return SubmitResult.Fail("添加地址失败，请稍后再试");
         }
         public async Task<SubmitResult> ConfirmGoods(long tradeId)
@@ -228,7 +229,7 @@ namespace AQHG.IB.Trade.Application.Services
             }
             catch (Exception ex)
             {
-//                await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认收货时）", ErrorMsg = ex.StackTrace });
+                //                await _busClient.PublishAsync(new OperationLogModel { EntityId = trade.Id.ToString(), CurrentUserId = await _workContext.GetUserId(), Memo = "出现异常（确认收货时）", ErrorMsg = ex.StackTrace });
                 return SubmitResult.Fail($"确认收货失败: {ex.Message}");
             }
         }
@@ -349,7 +350,7 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 if (tradeTabCode == TradeTabCode.wait_sign || tradeTabCode == TradeTabCode.trade_successed)
                 {
-//                    tradeDto.Trace = await _logisticsService.GetTrace(tradeDto.TradeId);
+                    //                    tradeDto.Trace = await _logisticsService.GetTrace(tradeDto.TradeId);
                 }
             }
             return new PagingResult<TradeSellerDTO>(tradeDTOs, totalCount, pagingParams.PageSize);
@@ -363,7 +364,7 @@ namespace AQHG.IB.Trade.Application.Services
                 trade.Status == TradeStatus.SellerConsignedPart ||
                 trade.Status == TradeStatus.TradeFinished)
             {
-//                tradeDTO.Trace=await _logisticsService.GetTrace(tradeId);
+                //                tradeDTO.Trace=await _logisticsService.GetTrace(tradeId);
             }
             return tradeDTO;
         }
@@ -410,15 +411,15 @@ namespace AQHG.IB.Trade.Application.Services
             return await _tradeRepository.GetByBuyer(userId).Where(x => x.Status != TradeStatus.TradeFinished && x.Status != TradeStatus.TradeColsedByUser && x.Status != TradeStatus.TradeClosedAutomatical).AnyAsync();
         }
 
-//        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
-//        {
-//            var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
-//            if (trade != null)
-//            {
-//                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
-//            }
-//            return new List<TradeOrderDTO>();
-//        }
+        //        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
+        //        {
+        //            var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
+        //            if (trade != null)
+        //            {
+        //                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
+        //            }
+        //            return new List<TradeOrderDTO>();
+        //        }
 
         public async Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId)
         {
@@ -453,13 +454,13 @@ namespace AQHG.IB.Trade.Application.Services
             return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("修改商家备注失败!");
         }
 
-//        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
-//        {
-//            var ids = tradeIds.Split(',').Select(long.Parse).ToList();
-//            var trades = await _tradeRepository.GetAll().Where(t => ids.Contains(t.TradeId)).ToListAsync();
-//            var tradeDtos = Mapper.Map<List<TradePayInfoDTO>>(trades);
-//            return tradeDtos;
-//        }
+        //        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
+        //        {
+        //            var ids = tradeIds.Split(',').Select(long.Parse).ToList();
+        //            var trades = await _tradeRepository.GetAll().Where(t => ids.Contains(t.TradeId)).ToListAsync();
+        //            var tradeDtos = Mapper.Map<List<TradePayInfoDTO>>(trades);
+        //            return tradeDtos;
+        //        }
 
         #endregion
     }
