@@ -1,7 +1,11 @@
 ﻿using AQHG.IB.DTOs.Item;
 using AQHG.Infrastructure.Flurl.Http;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
+using AQHG.IB.MessageModels.Item;
+using AQHG.Infrastructure.Common.Core;
+using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.ServiceAgent
 {
@@ -29,6 +33,13 @@ namespace AQHG.IB.Trade.ServiceAgent
         {
             return await $"{_serverUrl}/item.inside.sku.list.get?skuIds={string.Join(",", skuIds)}&userId={userId}&flagCommission={hasCommission}".WithClient(_flurlClient).GetJsonAsync<List<ItemDTO>>();
         }
+
+        public async Task<SubmitResult> UpdateInventory(ItemInventoryUpdateWithOrderModel data)
+        {
+            var result = await $"{_serverUrl}/item.inside.inventory.update".WithClient(_flurlClient).PostJsonAsync(data).ReceiveJson<SubmitResult>();
+            return result;
+        }
+
 //        public async Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds)
 //        {
 //            return await $"{_serverUrl}/item.inside.sku.inventory.get?skuIds={string.Join(",", skuIds)}".WithClient(_flurlClient).GetJsonAsync<List<SkuWithOrderDTO>>();

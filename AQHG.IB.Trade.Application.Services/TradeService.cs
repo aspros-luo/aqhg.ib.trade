@@ -135,9 +135,12 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 try
                 {
-                    await trade.Cancel();
+                    trade.Cancel();
+                    var result = await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
+                    if (!result.IsSuccess) return SubmitResult.Fail(result.Message);
                     await _unitOfWork.RegisterDirty(trade);
                     await _unitOfWork.CommitAsync();
+                    return SubmitResult.Fail(result.Message);
                 }
                 catch (Exception ex)
                 {

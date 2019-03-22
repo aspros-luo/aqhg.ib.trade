@@ -487,39 +487,41 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// <summary>
         /// 还原余额和库存
         /// </summary>
-        public async Task ReductionBanlanceAndQuantity(bool isRestoreBalance = true)
+        public ItemInventoryUpdateWithOrderModel ReductionBanlanceAndQuantity()
         {
-            _busClient = ServiceLocator.Instance.GetService<IBusClient>();
-            var executeSequenceSuccess = true;
-            //finish to do 还原临时扣除商品库存（商品和SKU库存）
             var skuInventorys = new List<SkuInventoryUpdateModel>();
             Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
-            var withholdQuantitySequenceErrorMsg = "";
-            var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
-                 .PublishAsync(new ItemInventoryUpdateWithOrderModel
-                 {
-                     Skus = skuInventorys,
-                     InventoryAction = InventoryAction.UnLock
-                 })
-                 .When<WithholdQuantityFailedModel, MessageContext>(
-                     (failed, context) =>
-                     {
-                         executeSequenceSuccess = false;
-                         withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
-                         return Task.FromResult(true);
-                     }, it => it.AbortsExecution())
-                 .Complete<WithholdQuantitySuccessedModel>());
-            await withholdQuantitySequence.Task;
-            if (!executeSequenceSuccess)
+            var data = new ItemInventoryUpdateWithOrderModel
             {
-                throw new ArgumentException("还原商品库存失败");
-            }
+                Skus = skuInventorys,
+                InventoryAction = InventoryAction.UnLock
+            };
+            return data;
+//            _busClient = ServiceLocator.Instance.GetService<IBusClient>();
+//            var executeSequenceSuccess = true;
+//            //finish to do 还原临时扣除商品库存（商品和SKU库存）
+//            var withholdQuantitySequenceErrorMsg = "";
+//            var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
+//                 .PublishAsync(data)
+//                 .When<WithholdQuantityFailedModel, MessageContext>(
+//                     (failed, context) =>
+//                     {
+//                         executeSequenceSuccess = false;
+//                         withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
+//                         return Task.FromResult(true);
+//                     }, it => it.AbortsExecution())
+//                 .Complete<WithholdQuantitySuccessedModel>());
+//            await withholdQuantitySequence.Task;
+//            if (!executeSequenceSuccess)
+//            {
+//                throw new ArgumentException("还原商品库存失败");
+//            }
         }
 
         /// <summary>
         /// 取消交易
         /// </summary>
-        public async Task Cancel(TradeFrom tradeFrom = TradeFrom.Self)
+        public void Cancel(TradeFrom tradeFrom = TradeFrom.Self)
         {
             if (tradeFrom == TradeFrom.Self)
             {
@@ -527,9 +529,7 @@ namespace AQHG.IB.Trade.Domain.Trade
                 {
                     throw new ArgumentException("禁止操作");
                 }
-                await ReductionBanlanceAndQuantity();
             }
-
             Status = TradeStatus.TradeColsedByUser;
             GmtModified = DateTime.Now;
             EndTime = DateTime.Now;

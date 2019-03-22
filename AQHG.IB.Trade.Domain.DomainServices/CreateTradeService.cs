@@ -74,10 +74,10 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     splitBuildTrade.TotalFee += resultItem.Price * resultItem.Num;
                     skuIds.Add(resultItem.SkuId, resultItem.Num);
                 }
-//                var sellerInfo = await _userService.GetUser(sellerId.Value);
+                //                var sellerInfo = await _userService.GetUser(sellerId.Value);
                 splitBuildTrade.GlobalId = Guid.NewGuid().ToString();
-//                splitBuildTrade.ShopId = sellerInfo.ShopId;
-//                splitBuildTrade.ShopName = sellerInfo.Nick;
+                //                splitBuildTrade.ShopId = sellerInfo.ShopId;
+                //                splitBuildTrade.ShopName = sellerInfo.Nick;
                 splitBuildTrade.SellerId = sellerId.Value;
                 splitBuildTrades.Add(splitBuildTrade);
             }
@@ -93,94 +93,98 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         {
             try
             {
+                var buyerId = await _workContext.GetUserId();
+                var userNick = await _workContext.GetUserNick();
+                var trades = new List<Trade.Trade>();
 
-
-            var buyerId = await _workContext.GetUserId();
-            var userNick = await _workContext.GetUserNick();
-            var trades = new List<Trade.Trade>();
-
-            foreach (var splitTrade in createTrade.SplitTrades)
-            {
-                if (await _tradeRepository.GetByGlobalId(buyerId, splitTrade.OuterTradeId).AnyAsync())
+                foreach (var splitTrade in createTrade.SplitTrades)
                 {
-                    continue;
-                }
-                var tradeId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds + new Random().Next(10, 99).ToString() + (await _workContext.GetUserId()).ToString());
-
-                //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
-                //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
-
-                var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
-                if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
-
-                var orders = new List<Order>();
-                foreach (var item in items)
-                {
-                    var itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId);
-                    if (itemDto != null)
+                    if (await _tradeRepository.GetByGlobalId(buyerId, splitTrade.OuterTradeId).AnyAsync())
                     {
-                        var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.OuterItemId, item.OuterSkuId, item.SellerId,
-                            item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num,
-                            item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0);
-                        orders.Add(order);
+                        continue;
                     }
+                    var tradeId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds + new Random().Next(10, 99).ToString() + (await _workContext.GetUserId()).ToString());
+
+                    //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
+                    //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
+
+                    var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
+                    if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
+
+                    var orders = new List<Order>();
+                    foreach (var item in items)
+                    {
+                        var itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId);
+                        if (itemDto != null)
+                        {
+                            var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.OuterItemId, item.OuterSkuId, item.SellerId,
+                                item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num,
+                                item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0);
+                            orders.Add(order);
+                        }
+                    }
+
+                    //                if (items.Any(x => x.TradeModel == TradeModel.Bonded))
+                    //                {
+                    //                    if (string.IsNullOrWhiteSpace(createTrade.TradeShippingAddress.IdentityId))
+                    //                    {
+                    //                        throw new ArgumentException("请填写清关信息");
+                    //                    }
+                    //                    if (orders.Sum(x => x.Price * x.Num + x.PostFee) >= 2000)
+                    //                    {
+                    //                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
+                    //                    }
+                    //                }
+                    //                var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
+                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
+                    var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
+                        orders, contact,
+                        splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
+                        0, createTrade.OwnDelivery, splitTrade.Memo);
+                    trades.Add(trade);
                 }
 
-//                if (items.Any(x => x.TradeModel == TradeModel.Bonded))
-//                {
-//                    if (string.IsNullOrWhiteSpace(createTrade.TradeShippingAddress.IdentityId))
-//                    {
-//                        throw new ArgumentException("请填写清关信息");
-//                    }
-//                    if (orders.Sum(x => x.Price * x.Num + x.PostFee) >= 2000)
-//                    {
-//                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
-//                    }
-//                }
-//                var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
-                var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
-                var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
-                    orders, contact,
-                    splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
-                    0, createTrade.OwnDelivery, splitTrade.Memo);
-                trades.Add(trade);
-            }
-            //finish to do（调用商品服务预扣库存）
-            var skuInventorys = new List<SkuInventoryUpdateModel>();
-            createTrade.SplitTrades.ForEach(splitTrade =>
-            {
-                splitTrade.Items.ForEach(item =>
+    
+                //finish to do（调用商品服务预扣库存）
+                var skuInventorys = new List<SkuInventoryUpdateModel>();
+                createTrade.SplitTrades.ForEach(splitTrade =>
                 {
-                    skuInventorys.Add(new SkuInventoryUpdateModel
+                    splitTrade.Items.ForEach(item =>
                     {
-                        Quantity = item.Num,
-                        SkuId = item.SkuId,
+                        skuInventorys.Add(new SkuInventoryUpdateModel
+                        {
+                            Quantity = item.Num,
+                            SkuId = item.SkuId,
+                        });
                     });
                 });
-            });
-            var executeSequenceSuccess = true;
-            var withholdQuantitySequenceErrorMsg = "";
-            var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
-            .PublishAsync(new ItemInventoryUpdateWithOrderModel
-            {
-                Skus = skuInventorys,
-                InventoryAction = InventoryAction.Lock
-            })
-            .When<WithholdQuantityFailedModel, MessageContext>(
-                (failed, context) =>
+                var data = new ItemInventoryUpdateWithOrderModel
                 {
-                    executeSequenceSuccess = false;
-                    withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
-                    return Task.FromResult(true);
-                }, it => it.AbortsExecution())
-            .Complete<WithholdQuantitySuccessedModel>());
-            await withholdQuantitySequence.Task;
-            if (!executeSequenceSuccess)
-            {
-//                await _busClient.PublishAsync(new OperationLogModel { EntityId = "", CurrentUserId = buyerId, Memo = "预扣商品库存失败（创建交易时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
-                throw new ArgumentException("预扣商品库存失败");
-            }
-            return trades;
+                    Skus = skuInventorys,
+                    InventoryAction = InventoryAction.Lock
+                };
+
+                var result = await _commodityService.UpdateInventory(data);
+                if (!result.IsSuccess) throw new ArgumentException("预扣商品库存失败");
+//                var executeSequenceSuccess = true;
+//                var withholdQuantitySequenceErrorMsg = "";
+//                var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
+//                .PublishAsync(data)
+//                .When<WithholdQuantityFailedModel, MessageContext>(
+//                    (failed, context) =>
+//                    {
+//                        executeSequenceSuccess = false;
+//                        withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
+//                        return Task.FromResult(true);
+//                    }, it => it.AbortsExecution())
+//                .Complete<WithholdQuantitySuccessedModel>());
+//                await withholdQuantitySequence.Task;
+//                if (!executeSequenceSuccess)
+//                {
+//                    //                await _busClient.PublishAsync(new OperationLogModel { EntityId = "", CurrentUserId = buyerId, Memo = "预扣商品库存失败（创建交易时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
+//                    throw new ArgumentException("预扣商品库存失败");
+//                }
+                return trades;
 
             }
             catch (Exception e)

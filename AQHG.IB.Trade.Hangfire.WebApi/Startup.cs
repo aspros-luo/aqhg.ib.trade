@@ -117,6 +117,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
         {
             var busClient = ServiceLocator.Instance.GetService<IBusClient>();
             var tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
+            var commodityService = ServiceLocator.Instance.GetService<ICommodityService>();
             var unitOfWork = ServiceLocator.Instance.GetService<IUnitOfWork>();
             var tradeIds = new List<long>();
 
@@ -135,7 +136,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                     {
                         foreach (var trade in trades)
                         {
-                            await trade.ReductionBanlanceAndQuantity();
+                            await commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
                             //交易支付后更改首单状态
 //                            if (JsonConvert.DeserializeObject<FirstOrderModel>(trade.Feature).FirstOrder)
 //                            {
