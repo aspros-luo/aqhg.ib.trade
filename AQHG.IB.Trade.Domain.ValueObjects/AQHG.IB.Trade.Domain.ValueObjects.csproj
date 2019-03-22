@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AQHG.IB.ValueObjects" Version="0.0.6" />
+    <PackageReference Include="AQHG.IB.ValueObjects" Version="0.0.7" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="4.3.0" />
   </ItemGroup>
 
