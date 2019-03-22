@@ -91,9 +91,12 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         /// <returns></returns>
         public async Task<List<Trade.Trade>> CreateTrade(PostCreateTrade createTrade)
         {
+            try
+            {
+
+
             var buyerId = await _workContext.GetUserId();
             var userNick = await _workContext.GetUserNick();
-
             var trades = new List<Trade.Trade>();
 
             foreach (var splitTrade in createTrade.SplitTrades)
@@ -178,6 +181,13 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 throw new ArgumentException("预扣商品库存失败");
             }
             return trades;
+
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
         }
     }
 }
