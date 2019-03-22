@@ -21,7 +21,7 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.SellerDeleted).HasColumnName("seller_deleted");
             builder.Property(p => p.BuyerId).HasColumnName("buyer_id");
             builder.Property(p => p.BuyerNick).HasMaxLength(300).HasColumnName("buyer_nick");
-            builder.Property(p => p.BuyerMemo).HasColumnName("buyer_momo");
+            builder.Property(p => p.BuyerMemo).HasColumnName("buyer_memo");
             builder.Property(p => p.BuyerDeleted).HasColumnName("buyer_deleted");
             builder.Property(p => p.Title).HasMaxLength(180);
             builder.Property(p => p.PicUrl).HasMaxLength(384).HasColumnName("pic_url");
