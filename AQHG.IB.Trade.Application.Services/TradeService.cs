@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.IB.Trade.Domain;
+using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.Services
 {
@@ -121,6 +122,7 @@ namespace AQHG.IB.Trade.Application.Services
                     {
                         await _commodityService.UpdateInventory(x.ReductionBanlanceAndQuantity());
                     });
+                    Console.WriteLine(JsonConvert.SerializeObject(trades));
                     return SubmitResult.Fail("创建交易失败");
                 }
             }
