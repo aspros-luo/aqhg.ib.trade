@@ -7,7 +7,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
     public class CommodityService : ICommodityService
     {
-        private readonly string _serverUrl = "http://127.0.0.1:9999/item_ib/v1";
+        private readonly string _serverUrl = "http://127.0.0.1:9999/item/v1";
         private static readonly IFlurlClient _flurlClient;
 
         static CommodityService()
