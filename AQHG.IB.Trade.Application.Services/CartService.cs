@@ -1,4 +1,5 @@
-﻿using AQHG.IB.Trade.Application.DTOs;
+﻿using System;
+using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.Cart;
 using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.Domain;
@@ -176,67 +177,75 @@ namespace AQHG.IB.Trade.Application.Services
 
         public async Task<CartDTO> GetItemList()
         {
-            var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shop_id");
-            var carts = await _cartRepository.GetByBuyerId(buyerId, shopId).OrderByDescending(x => x.GmtModified).ToListAsync();
-            //根据用户id获取用户在所有店铺下的sku商品
-            //  var carts = await _cartRepository.GetByBuyerId(buyerId).OrderByDescending(x => x.GmtModified).ToListAsync();
-            var spiltShops = carts.GroupBy(c => c.ShopId).Select(x=>x.Key).ToList();
-            var cartDto = new CartDTO();
-            if (carts.Count > 0)
+            try
             {
-                foreach (var shop in spiltShops)
+                var buyerId = await _workContext.GetUserId();
+                var shopId = await _workContext.Get<long>("shop_id");
+                var carts = await _cartRepository.GetByBuyerId(buyerId, shopId).OrderByDescending(x => x.GmtModified).ToListAsync();
+                //根据用户id获取用户在所有店铺下的sku商品
+                //  var carts = await _cartRepository.GetByBuyerId(buyerId).OrderByDescending(x => x.GmtModified).ToListAsync();
+                var spiltShops = carts.GroupBy(c => c.ShopId).Select(x => x.Key).ToList();
+                var cartDto = new CartDTO();
+                if (carts.Count > 0)
                 {
-                    var spiltCart = new SplitCartDTO
+                    foreach (var shop in spiltShops)
                     {
-                        ShopId = shop,
-                        InvalidItems = new List<ItemInCartModel>(),
-                        Items = new List<ItemInCartModel>()
-                    };
-                    var skuIds = carts.Select(x => x.SkuId).ToList();
-                    var itemSkus = await _commodityService.GetBySkuIds(skuIds);
-                    var cartItems = Mapper.Map<List<ItemInCartModel>>(itemSkus);
-                    cartItems.ForEach(x =>
-                    {
-                        x.Num = carts.Single(c=>c.SkuId==x.SkuId).Num;
-                        x.CartId = carts.Single(c => c.SkuId == x.SkuId).Id;
-                        if (x.ApproveStatus != ApproveStatus.Onsale)
+                        var spiltCart = new SplitCartDTO
                         {
-                            x.ItemCode = Code.OutSale;
-                            x.ItemCodeMsg = Code.OutSale.GetDisplayName();
-                            spiltCart.InvalidItems.Add(x);
-                        }
-                        else if (itemSkus.Single(c => c.SkuId == x.SkuId).ItemQuantity == 0)
+                            ShopId = shop,
+                            InvalidItems = new List<ItemInCartModel>(),
+                            Items = new List<ItemInCartModel>()
+                        };
+                        var skuIds = carts.Select(x => x.SkuId).ToList();
+                        var itemSkus = await _commodityService.GetBySkuIds(skuIds);
+                        var cartItems = Mapper.Map<List<ItemInCartModel>>(itemSkus);
+                        cartItems.ForEach(x =>
                         {
-                            x.ItemCode = Code.NoInventory;
-                            x.ItemCodeMsg = Code.NoInventory.GetDisplayName();
-                            x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
-                            spiltCart.InvalidItems.Add(x);
-                        }
-                        else if (itemSkus.Single(c => c.SkuId == x.SkuId).ItemQuantity != 0 && itemSkus.Single(c => c.SkuId == x.SkuId).SkuQuantity == 0)
-                        {
-                            x.ItemCode = Code.SkuNoInventory;
-                            x.ItemCodeMsg = Code.SkuNoInventory.GetDisplayName();
-                            x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
-                            spiltCart.InvalidItems.Add(x);
-                        }
-                        else if (itemSkus.Single(c => c.SkuId == x.SkuId).Price < carts.Single(c => c.SkuId == x.SkuId).Price)
-                        {
-                            x.ItemCode = Code.PriceChange;
-                            x.ItemCodeMsg = Code.PriceChange.GetDisplayName();
-                            x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
-                            spiltCart.Items.Add(x);
-                        }
-                        else
-                        {
-                            spiltCart.Items.Add(x);
-                        }
-                    });
-                    cartDto.SplitCarts.Add(spiltCart);
+                            x.Num = carts.Single(c => c.SkuId == x.SkuId).Num;
+                            x.CartId = carts.Single(c => c.SkuId == x.SkuId).Id;
+                            if (x.ApproveStatus != ApproveStatus.Onsale)
+                            {
+                                x.ItemCode = Code.OutSale;
+                                x.ItemCodeMsg = Code.OutSale.GetDisplayName();
+                                spiltCart.InvalidItems.Add(x);
+                            }
+                            else if (itemSkus.Single(c => c.SkuId == x.SkuId).ItemQuantity == 0)
+                            {
+                                x.ItemCode = Code.NoInventory;
+                                x.ItemCodeMsg = Code.NoInventory.GetDisplayName();
+                                x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
+                                spiltCart.InvalidItems.Add(x);
+                            }
+                            else if (itemSkus.Single(c => c.SkuId == x.SkuId).ItemQuantity != 0 && itemSkus.Single(c => c.SkuId == x.SkuId).SkuQuantity == 0)
+                            {
+                                x.ItemCode = Code.SkuNoInventory;
+                                x.ItemCodeMsg = Code.SkuNoInventory.GetDisplayName();
+                                x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
+                                spiltCart.InvalidItems.Add(x);
+                            }
+                            else if (itemSkus.Single(c => c.SkuId == x.SkuId).Price < carts.Single(c => c.SkuId == x.SkuId).Price)
+                            {
+                                x.ItemCode = Code.PriceChange;
+                                x.ItemCodeMsg = Code.PriceChange.GetDisplayName();
+                                x.CartPrice = carts.Single(c => c.SkuId == x.SkuId).Price;
+                                spiltCart.Items.Add(x);
+                            }
+                            else
+                            {
+                                spiltCart.Items.Add(x);
+                            }
+                        });
+                        cartDto.SplitCarts.Add(spiltCart);
+                    }
+                    return cartDto;
                 }
-                return cartDto;
+                return new CartDTO();
             }
-            return new CartDTO();
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
         }
 
         public async Task<int> GetItemCount()
