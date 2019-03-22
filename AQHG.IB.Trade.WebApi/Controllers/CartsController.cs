@@ -20,6 +20,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			_cartService = cartService;
 		}
 
+        [Authorize]
 		[Route("trade.page.cart.add")]
 		[HttpPost]
 		[CustomSwaggerResponse("cart_num", typeof(int))]
@@ -33,7 +34,8 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			return Fail(result.Message);
 		}
 
-		[Route("trade.page.cart.delete")]
+        [Authorize]
+        [Route("trade.page.cart.delete")]
 		[HttpDelete]
 		[CustomSwaggerResponse()]
 		public async Task<IActionResult> DeleteItem(string cartIds)
@@ -42,7 +44,8 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			return result.IsSuccess ? Success() : Fail(result.Message);
 		}
 
-		[Route("trade.page.cart.num.update")]
+        [Authorize]
+        [Route("trade.page.cart.num.update")]
 		[HttpPut]
 		[CustomSwaggerResponse("item", typeof(CartItemDTO))]
 		public async Task<IActionResult> UpdateCartItemNum([FromBody]PutCartWithNumDTO cart)
@@ -55,7 +58,8 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			return Fail(result.Message);
 		}
 
-		[Route("trade.page.cart.sku.update")]
+        [Authorize]
+        [Route("trade.page.cart.sku.update")]
 		[HttpPut]
 		[CustomSwaggerResponse("item", typeof(CartItemDTO))]
 		public async Task<IActionResult> UpdateCartItemSku([FromBody]PutCartWithSkuDTO cart)
@@ -68,7 +72,8 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			return Fail(result.Message);
 		}
 
-		[Route("trade.page.cart.list.get")]
+        [Authorize]
+        [Route("trade.page.cart.list.get")]
 		[HttpGet]
 		[CustomSwaggerResponse("invalid_items", "items", typeof(CartItemDTO), IsList = true)]
 		public async Task<IActionResult> GetItemList()
@@ -76,8 +81,9 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			var cartDto = await _cartService.GetItemList();
 			return Ok(cartDto);
 		}
-		
-		[Route("trade.page.cart.count")]
+
+        [Authorize]
+        [Route("trade.page.cart.count")]
 		[HttpGet]
 		[CustomSwaggerResponse("cart_num", typeof(int))]
 		public async Task<IActionResult> GetItemCount()
