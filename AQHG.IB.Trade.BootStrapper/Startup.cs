@@ -11,6 +11,7 @@ using AQHG.IB.Trade.Domain.DomainEvents;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Domain.EventHandlers;
 using AQHG.IB.Trade.Domain.Events;
+using AQHG.IB.Trade.Domain.Trade;
 using AQHG.IB.Trade.Infrastructure;
 using AQHG.IB.Trade.Query.Interfaces;
 using AQHG.IB.Trade.Query.Sevices;
@@ -156,6 +157,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     ;
 
+                cfg.CreateMap<PostTradeContactDTO, TradeContact>();
 
                 cfg.CreateMap<PostTradeShippingAddressDTO, TradeShippingAddress>();
 
