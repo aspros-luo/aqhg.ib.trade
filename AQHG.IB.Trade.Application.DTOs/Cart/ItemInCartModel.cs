@@ -41,7 +41,6 @@ namespace AQHG.IB.Trade.Application.DTOs.Cart
 
         public string SellerNick { get; set; }
 
-        public decimal CashCommission { get; set; }
         [JsonIgnore]
         public ApproveStatus ApproveStatus { get; set; }
         public object TradeModel { get; set; }
