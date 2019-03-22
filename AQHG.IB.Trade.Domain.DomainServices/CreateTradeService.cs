@@ -165,7 +165,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 };
 
                 var result = await _commodityService.UpdateInventory(data);
-                if (!result.IsSuccess) throw new ArgumentException("预扣商品库存失败");
+                if (!result.IsSuccess) throw new ArgumentException("预扣商品库存失败"+result.Message);
 //                var executeSequenceSuccess = true;
 //                var withholdQuantitySequenceErrorMsg = "";
 //                var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
@@ -189,7 +189,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                Console.WriteLine(e.Message+e.StackTrace);
                 throw;
             }
         }
