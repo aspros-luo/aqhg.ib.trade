@@ -34,14 +34,14 @@ namespace AQHG.IB.Trade.Domain.Trade
             string memo = "")
         {
             TradeId = tradeId;
-            var order = orders[0];
-            Title = order.Title;
-            PicUrl = order.PicUrl;
-            ItemId = order.ItemId;
-            SellerId = order.SellerId;
-            SellerNick = order.SellerNick;
-            Price = order.Price;
-            ShippingType = order.ShippingType;
+//            var order = orders[0];
+//            Title = order.Title;
+//            PicUrl = order.PicUrl;
+//            ItemId = order.ItemId;
+//            SellerId = order.SellerId;
+//            SellerNick = order.SellerNick;
+//            Price = order.Price;
+//            ShippingType = order.ShippingType;
             PayTimeout = DateTime.Now.AddMinutes(60);
             ShopId = shopId;
             ShopName = shopName;
