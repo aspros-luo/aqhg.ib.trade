@@ -185,7 +185,7 @@ namespace AQHG.IB.Trade.Application.Services
                 //根据用户id获取用户在所有店铺下的sku商品
                 //  var carts = await _cartRepository.GetByBuyerId(buyerId).OrderByDescending(x => x.GmtModified).ToListAsync();
                 var spiltShops = carts.GroupBy(c => c.ShopId).Select(x => x.Key).ToList();
-                var cartDto = new CartDTO();
+                var cartDto = new CartDTO(){SplitCarts = new List<SplitCartDTO>()};
                 if (carts.Count > 0)
                 {
                     foreach (var shop in spiltShops)
