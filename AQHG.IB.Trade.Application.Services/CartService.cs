@@ -189,8 +189,7 @@ namespace AQHG.IB.Trade.Application.Services
                 {
                     var spiltCart = new SplitCartDTO
                     {
-                        ShopId = shop,
-                        ShopName = (await _shopService.GetShopById(shop)).ShopName
+                        ShopId = shop
                     };
                     var skuIds = carts.Select(x => x.SkuId).ToList();
                     var itemSkus = await _commodityService.GetBySkuIds(skuIds);

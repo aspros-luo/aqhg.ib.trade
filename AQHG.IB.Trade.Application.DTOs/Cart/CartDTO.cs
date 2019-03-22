@@ -17,6 +17,5 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public long ShopId { get; set; }
 
-        public string ShopName { get; set; }
     }
 }
