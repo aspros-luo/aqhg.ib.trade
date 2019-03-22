@@ -119,7 +119,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     var itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId);
                     if (itemDto != null)
                     {
-                        var order = new Order(tradeId, item.ItemId, item.SkuId, (int)item.CatId, (int)item.BrandId, item.OuterItemId, item.OuterSkuId, item.SellerId,
+                        var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.OuterItemId, item.OuterSkuId, item.SellerId,
                             item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num,
                             item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0);
                         orders.Add(order);
