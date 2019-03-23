@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using AQHG.IB.Trade.Application.DTOs.Trade;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {
@@ -62,15 +63,7 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public bool IsBought { get; set; } = true;
         public bool OwnDelivery { get; set; } = false;
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
 
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
         [JsonIgnore]
         public long BuyerId { get; set; }
 
@@ -80,6 +73,7 @@ namespace AQHG.IB.Trade.Application.DTOs
         public List<OrderDetailDTO> Orders { get; set; }
 
         public ShippingAddressDTO ShippingAddress { get; set; }
+        public PostTradeContactDTO Contact { get; set; }
         public string Memo { get; set; }
     }
 }

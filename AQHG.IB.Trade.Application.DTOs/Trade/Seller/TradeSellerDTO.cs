@@ -36,15 +36,7 @@ namespace AQHG.IB.Trade.Application.DTOs
         public List<OrderSellerDTO> Orders { get; set; }
 
         public string Memo { get; set; }
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
 
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
 		public string Remark { get; set; }
 
 //        public TraceDTO Trace { get; set; }

@@ -1,7 +1,4 @@
-﻿using AQHG.IB.Trade.Domain.ValueObjects;
-using System;
-
-namespace AQHG.IB.Trade.Application.DTOs
+﻿namespace AQHG.IB.Trade.Application.DTOs
 {
     public class OrderDetailSellerDTO
     {
@@ -37,15 +34,7 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public int CatId { get; set; }
 
-        public string OuterSkuId { get; set; }
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
+        public string OuterSkuId { get; set; }   
 
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
     }
 }

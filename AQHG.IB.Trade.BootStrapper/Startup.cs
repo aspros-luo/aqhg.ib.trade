@@ -138,9 +138,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
-                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
-                    
-                    .ForMember(dest => dest.StoreName, opt => opt.MapFrom(src => $"爱琴嗨购{src.StoreId}号仓"))
+                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))              
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDTO>()

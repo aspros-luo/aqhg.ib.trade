@@ -24,22 +24,11 @@ namespace AQHG.IB.Trade.Application.DTOs
         public decimal TaxFee { get; set; }
 
         public object RefundStatus { get; set; }
-
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
-
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
-
+        
         [JsonIgnore]
         public OrderRefundStatus OrderRefundStatus { get; set; }
 
         public string OrderOperate { get; set; }
-
-        public decimal CommissionFee { get; set; }
+        
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using AQHG.IB.Trade.Application.DTOs.Trade;
 
 namespace AQHG.IB.Trade.Application.DTOs
 {
@@ -49,35 +50,16 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public double EndTimeoutMs { get; set; }
 
-        public string DistributorName { get; set; }
-
-        public string DistributorNick { get; set; }
-
         public string ShopName { get; set; }
-
-        public decimal CashBalanceFee { get; set; }
-
-        public decimal VirtualBalanceFee { get; set; }
-
-        public decimal CashCommission { get;  set; }
-
-        public decimal VirtualCommission { get;  set; }
 
         public string OuterTradeId { get;  set; }
         public bool OwnDelivery { get; set; } = false;
         public List<OrderDetailSellerDTO> Orders { get; set; }
 
         public ShippingAddressSellerDTO ShippingAddress { get; set; }
+        public PostTradeContactDTO Contact { get; set; }
         public string Memo { get; set; }
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
 
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
 		public string Remark { get; set; }
 
 //        public TraceDTO Trace { get; set; }
