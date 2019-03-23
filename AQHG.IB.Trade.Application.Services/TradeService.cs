@@ -145,14 +145,14 @@ namespace AQHG.IB.Trade.Application.Services
                     var result = await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
                     if (!result.IsSuccess) return SubmitResult.Fail(result.Message);
                     await _unitOfWork.RegisterDirty(trade);
-                    await _unitOfWork.CommitAsync();
-                    return SubmitResult.Fail(result.Message);
+                    if(!await _unitOfWork.CommitAsync())return SubmitResult.Fail(result.Message);
+                    return SubmitResult.Success();
                 }
                 catch (Exception ex)
                 {
                     return SubmitResult.Fail($"取消交易失败: {ex.Message}");
                 }
-                return SubmitResult.Success();
+    
             }
             return SubmitResult.Fail("交易数据不存在");
         }

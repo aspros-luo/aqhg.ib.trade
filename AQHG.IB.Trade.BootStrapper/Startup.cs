@@ -157,6 +157,9 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<PostTradeContactDTO, TradeContact>();
 
+                cfg.CreateMap<TradeContact,PostTradeContactDTO>();
+
+
                 cfg.CreateMap<PostTradeShippingAddressDTO, TradeShippingAddress>();
 
                 cfg.CreateMap<TradeShippingAddress, ShippingAddressDTO>()
