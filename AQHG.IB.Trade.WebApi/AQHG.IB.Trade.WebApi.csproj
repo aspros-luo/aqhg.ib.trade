@@ -47,5 +47,6 @@
   <ItemGroup>
     <ProjectReference Include="..\AQHG.IB.Trade.BootStrapper\AQHG.IB.Trade.BootStrapper.csproj" />
   </ItemGroup>
+  <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JSONSchema="" /></VisualStudio></ProjectExtensions>
 
 </Project>

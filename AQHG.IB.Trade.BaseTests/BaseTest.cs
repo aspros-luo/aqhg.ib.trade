@@ -16,7 +16,7 @@ namespace AQHG.IB.Trade.BaseTests
 
         public BaseTest()
         {
-            var connectionString = @"119.3.55.95;database=aqhg_ib_trade;user id=ibuybuy;password=ibuybuy_123456;";
+            var connectionString = @"server=119.3.55.95;database=aqhg_ib_trade;user id=ibuybuy;password=ibuybuy_123456;";
             var services = new ServiceCollection();
             services.Configure(connectionString);
             ServiceLocator.Instance = services.BuildServiceProvider();

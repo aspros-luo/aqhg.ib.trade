@@ -330,11 +330,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// 是否自提
         /// </summary>
         public bool OwnDelivery { get; protected set; }
-        /// <summary>
-        /// 特性
-        /// </summary>
-        public string Feature { get; private set; } = string.Empty;
-
+  
         public virtual TradeShippingAddress ShippingAddress { get; protected set; }
         public virtual List<Order> Orders { get; protected set; }
         public virtual TradeContact Contact { get; protected set; }

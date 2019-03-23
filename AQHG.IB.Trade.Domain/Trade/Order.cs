@@ -272,8 +272,6 @@ namespace AQHG.IB.Trade.Domain
 
         public long InventoryId { get; protected set; }
 
-        //2018-09-17 添加首单特性
-        public string Feature { get; private set; } = string.Empty;
         /// <summary>
         /// 订单状态（请关注此状态，如果为TRADE_CLOSED_BY_USER状态，则不要对此订单进行发货，切记啊！）。
         /// 可选值: TRADE_NO_CREATE_PAY(没有创建支付宝交易) 
