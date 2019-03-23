@@ -290,7 +290,7 @@ namespace AQHG.IB.Trade.Application.Services
         {
             var pagingParams = new PagingParams(pageIndex, pageSize);
             var userId = await _workContext.GetUserId();
-            var userType = await _workContext.GetUserType();
+            var userType = await _workContext.Get<UserType>("role");
             var query = _tradeRepository.GetByBuyer(userId, tradeTabCode);
             var trades = await query.Include(x => x.Orders).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
             var totalCount = await query.CountAsync();
@@ -300,7 +300,7 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 x.IsBought = userId == x.BuyerId;
                 var isRefunding = x.Orders.Any(o => o.OrderRefundStatus == OrderRefundStatus.Refunding);
-                x.TradeOperate = _tradeOperateService.GetTradeOperate(x.TradeStatus, userId, (UserType)userType, x.BuyerId, isRefunding, x.OwnDelivery, x.TradeId);
+                x.TradeOperate = _tradeOperateService.GetTradeOperate(x.TradeStatus, userId, userType, x.BuyerId, isRefunding, x.OwnDelivery, x.TradeId);
             });
             return new PagingResult<TradeDTO>(tradeDTOs, totalCount, pagingParams.PageSize);
         }
@@ -308,7 +308,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<TradeDetailDTO> GetTradeDetail(long tradeId)
         {
             var userId = await _workContext.GetUserId();
-            var userType = await _workContext.GetUserType();
+            var userType = await _workContext.Get<UserType>("role");
             var query = _tradeRepository.GetByBuyer(userId, tradeId);
             //            if (userType == UserType.Distributor || userType == UserType.Mentor)
             //            {
@@ -318,7 +318,7 @@ namespace AQHG.IB.Trade.Application.Services
             var dto = Mapper.Map<TradeDetailDTO>(trade);
             dto.IsBought = userId == dto.BuyerId;
             var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
-            dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, (UserType)userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
+            dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
             return dto;
         }
 
