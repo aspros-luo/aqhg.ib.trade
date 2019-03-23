@@ -314,7 +314,7 @@ namespace AQHG.IB.Trade.Application.Services
             //            {
             //                query = _tradeRepository.GetByDistributor(userId, tradeId);
             //            }
-            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).FirstOrDefaultAsync();
+            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x=>x.Contact).FirstOrDefaultAsync();
             var dto = Mapper.Map<TradeDetailDTO>(trade);
             dto.IsBought = userId == dto.BuyerId;
             var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
@@ -365,7 +365,7 @@ namespace AQHG.IB.Trade.Application.Services
 
         public async Task<TradeDetailSellerDTO> GetTradeDetailWithSeller(long tradeId)
         {
-            var trade = await _tradeRepository.GetBySeller(await _workContext.GetUserId(), tradeId).Include(x => x.Orders).Include(x => x.ShippingAddress).FirstOrDefaultAsync();
+            var trade = await _tradeRepository.GetBySeller(await _workContext.GetUserId(), tradeId).Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x => x.Contact).FirstOrDefaultAsync();
             var tradeDTO = Mapper.Map<TradeDetailSellerDTO>(trade);
             return tradeDTO;
         }
@@ -396,6 +396,33 @@ namespace AQHG.IB.Trade.Application.Services
             tradeDTO.TotalAmount = await _tradeRepository.GetAll().Where(x => ids.Contains(x.Id)).SumAsync(x => x.Payment);
             tradeDTO.Title = await _tradeRepository.Get(ids.FirstOrDefault()).Select(x => x.Title).FirstOrDefaultAsync();
             return tradeDTO;
+        }
+
+
+        public async Task<TradeStatisticsDTO> GetStatistics()
+        {
+            var statisticsDto = new TradeStatisticsDTO();
+            var startDateTime = DateTime.Today; //Today at 00:00:00
+            var endDateTime = DateTime.Today.AddDays(1).AddTicks(-1); //Today at 23:59:59
+            var query = _tradeRepository.GetAll().Where(x => !x.BuyerDeleted && !x.SellerDeleted);
+            var userType = await _workContext.Get<UserType>("role");
+            var userId = await _workContext.GetUserId();
+    
+            if (userType == UserType.Buyer)
+            {
+                query = query.Where(x => x.BuyerId == userId);
+            }
+            else if (userType == UserType.Seller)
+            {
+                query = query.Where(x => x.SellerId == userId);
+            }
+
+            statisticsDto.WaitPayCount = await query.Where(x => x.Status == TradeStatus.WaitBuyerPay).CountAsync();
+            statisticsDto.WaitSendCount = await query.Where(x => x.Status == TradeStatus.WaitSellerSendGoods || x.Status == TradeStatus.SellerConsignedPart).CountAsync();
+            statisticsDto.WaitConfirmCount = await query.Where(x => x.Status == TradeStatus.WaitBuyerConfirmGoods).CountAsync();
+            statisticsDto.TodayCount = await query.Where(x => x.Status != TradeStatus.TradeColsedByUser && x.GmtCreated >= startDateTime && x.GmtCreated <= endDateTime).CountAsync();
+            statisticsDto.TodayPayment = await query.Where(x => x.Status != TradeStatus.TradeColsedByUser && x.GmtCreated >= startDateTime && x.GmtCreated <= endDateTime).SumAsync(x => x.Payment);
+            return statisticsDto;
         }
 
         #region inside

@@ -55,7 +55,7 @@ namespace AQHG.IB.Trade.Application.Interfaces
         Task<PayTradeDTO> GetPayTrade(string tradeIds);
 
         Task<SubmitResult> AddOrUpdateRemark(long tradeId, string text);
-
+        Task<TradeStatisticsDTO> GetStatistics();
         #region inside
 
         Task<bool> ExistProcessingTrade(long userId);

@@ -1,5 +1,8 @@
-﻿using AQHG.IB.Trade.Application.Interfaces;
+﻿using System.Threading.Tasks;
+using AQHG.IB.Trade.Application.DTOs;
+using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.Infrastructure.Middleware.Core;
+using AQHG.Infrastructure.Swagger.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +20,16 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         {
             _tradeService = tradeService;
             _refundService = refundService;
+        }
+
+        [Route("trade.page.statistics.get")]
+        [HttpGet]
+        [CustomSwaggerResponse("statistics", typeof(TradeStatisticsDTO))]
+        public async Task<IActionResult> GetStatistics()
+        {
+            var statisticsDto = await _tradeService.GetStatistics();
+            statisticsDto.RefundCount = await _refundService.GetStatistics();
+            return Ok(new { statistics = statisticsDto });
         }
     }
 }
