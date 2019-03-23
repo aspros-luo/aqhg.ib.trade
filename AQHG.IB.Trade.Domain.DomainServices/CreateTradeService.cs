@@ -13,6 +13,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AQHG.IB.DTOs.Item;
+using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Domain.DomainServices
 {
@@ -102,6 +104,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
                     //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
 
+                  
                     var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
                     if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
 

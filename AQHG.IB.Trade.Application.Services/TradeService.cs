@@ -94,7 +94,6 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 tradeIds.Add(trade.Id);
                 await _unitOfWork.RegisterNew(trade);
-                Console.WriteLine(JsonConvert.SerializeObject(trade));
             }
             try
             {
@@ -130,7 +129,6 @@ namespace AQHG.IB.Trade.Application.Services
                     await _commodityService.UpdateInventory(x.ReductionBanlanceAndQuantity());
                 });
                 //                await _busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), CurrentUserId = await _workContext.GetUserId(), Memo = "交易/订单数据持久化失败（创建交易时）", ErrorMsg = ex.Message });
-                Console.WriteLine(ex);
                 return SubmitResult.Fail("创建交易异常");
             }
         }
