@@ -46,10 +46,10 @@ namespace AQHG.IB.Trade.Application.Services
             return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("删除失败");
         }
 
-        public async Task<SubmitResult> AddCart(long itemId, long skuId, int num, decimal price, string itemTittle)
+        public async Task<SubmitResult> AddCart(long itemId, long skuId, int num, decimal price, string itemTittle, long shopId = 0)
         {
             var buyerId = await _workContext.GetUserId();
-            var shopId = await _workContext.Get<long>("shop_id");
+            if(shopId ==0) shopId = await _workContext.Get<long>("shop_id");
             var cart = await _cartRepository.Get(buyerId, itemId, skuId, shopId).FirstOrDefaultAsync();
             if (cart != null)
             {

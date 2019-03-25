@@ -7,7 +7,7 @@ namespace AQHG.IB.Trade.Application.Interfaces
 {
     public interface ICartService
     {
-        Task<SubmitResult> AddCart(long itemId, long skuId, int num, decimal price, string itemTittle);
+        Task<SubmitResult> AddCart(long itemId, long skuId, int num, decimal price, string itemTittle,long shopId= 0);
 
         Task<SubmitResult> RemoveCart(List<long> cartIds);
 

@@ -11,5 +11,7 @@
         public decimal Price { get; set; }
 
 		public string ItemTittle { get; set; }
-	}
+
+        public long ShopId { get; set; } = 0;
+    }
 }

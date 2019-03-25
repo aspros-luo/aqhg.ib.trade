@@ -19,13 +19,13 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 			_cartService = cartService;
 		}
 
-//        [Authorize]
+        [Authorize]
 		[Route("trade.page.cart.add")]
 		[HttpPost]
 		[CustomSwaggerResponse("cart_num", typeof(int))]
 		public async Task<IActionResult> PostCart([FromBody]PostCartDTO cart)
 		{
-			var result = await _cartService.AddCart(cart.ItemId, cart.SkuId, cart.Num, cart.Price, cart.ItemTittle);
+			var result = await _cartService.AddCart(cart.ItemId, cart.SkuId, cart.Num, cart.Price, cart.ItemTittle,cart.ShopId);
 			if (result.IsSuccess)
 			{
 				return Ok(new { cart_num = result.Data, is_success = true });
