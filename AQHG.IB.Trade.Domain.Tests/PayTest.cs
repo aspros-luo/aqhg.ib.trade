@@ -30,7 +30,7 @@ namespace AQHG.IB.Trade.Domain.Tests
             var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
             Assert.NotNull(trade);
 
-            await trade.PayWithSuccessed(payType, payNo, payTime,0);
+            trade.PayWithSuccessed(payType, payNo, payTime,0);
             await _unitOfWork.RegisterDirty(trade);
             Assert.True(await _unitOfWork.CommitAsync());
         }

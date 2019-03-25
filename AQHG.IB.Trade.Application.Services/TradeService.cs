@@ -248,7 +248,8 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 foreach (var trade in trades)
                 {
-                    await trade.PayWithSuccessed(payType, payNo, payTime, totalAmount);
+                    trade.PayWithSuccessed(payType, payNo, payTime, totalAmount);
+                    await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity(InventoryAction.Reduce));
                     await _unitOfWork.RegisterDirty(trade);
                 }
                 if (await _unitOfWork.CommitAsync())

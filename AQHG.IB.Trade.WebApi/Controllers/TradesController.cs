@@ -10,8 +10,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using AQHG.Domain.ValueObjects;
 using AQHG.IB.ValueObjects;
+using AQHG.Infrastructure.Common.Core;
 
 
 namespace AQHG.IB.Trade.WebApi.Controllers
@@ -306,6 +309,13 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         //	        return await _tradeService.GetTradePayInfo(tradeIds);
         //	    }
 
+        [Route("trade.inside.pay")]
+        [HttpGet]
+        public async Task<SubmitResult> Pay(string tradeIds,string payNo,decimal amount)
+        {
+            var ids = tradeIds.Split(',').Select(long.Parse).ToList();
+            return await _tradeService.PaySuccessed(ids,PayType.None,payNo,DateTime.Now, amount);
+        }
         #endregion
     }
 }
