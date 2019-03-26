@@ -1,4 +1,6 @@
 ﻿using System.Threading.Tasks;
+using AQHG.IB.MessageModels.Logistics;
+using AQHG.Infrastructure.Common.Core;
 
 namespace AQHG.IB.Trade.ServiceAgent
 {
@@ -6,6 +8,6 @@ namespace AQHG.IB.Trade.ServiceAgent
     {
         Task AddTrace();
 
-//        Task<TraceDTO> GetTrace(long tradeId);
+        Task<SubmitResult> CreateLogisticsOrder(CreateLogisticsOrderModel data);
     }
 }

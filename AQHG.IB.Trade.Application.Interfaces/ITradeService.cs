@@ -6,6 +6,7 @@ using AQHG.Infrastructure.Common.Core;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AQHG.IB.DTOs.Trade;
 using AQHG.IB.ValueObjects;
 
 namespace AQHG.IB.Trade.Application.Interfaces
@@ -59,8 +60,7 @@ namespace AQHG.IB.Trade.Application.Interfaces
         #region inside
 
         Task<bool> ExistProcessingTrade(long userId);
-
-        Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId);
+        Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId);
         Task<bool> ValidAmount(string tradeIds, decimal amount);
         Task<decimal> GetAmount(string tradeIds);
        

@@ -405,7 +405,6 @@ namespace AQHG.IB.Trade.Domain.Trade
         public async Task CreateLogisticsOrder()
         {
             _busClient = ServiceLocator.Instance.GetService<IBusClient>();
-
             //to do 调用物流服务创建物流单
             await _busClient.PublishAsync(new CreateLogisticsOrderModel
             {
@@ -421,7 +420,6 @@ namespace AQHG.IB.Trade.Domain.Trade
                 StoreId = StoreId,
                 TradeFrom = TradeFrom,
                 OrderIds = Orders.Select(x => x.Id).ToList(),
-
                 ReceiverAddress = ShippingAddress?.Address,
                 ReceiverCity = ShippingAddress?.City,
                 ReceiverCountry = ShippingAddress?.Country,
@@ -434,6 +432,37 @@ namespace AQHG.IB.Trade.Domain.Trade
                 ReceiverTown = ShippingAddress?.Town,
                 ReceiverZip = ShippingAddress?.Zip,
             });
+        }
+
+        public CreateLogisticsOrderModel CreateLogisticsOrderData()
+        {
+            var data = new CreateLogisticsOrderModel
+            {
+                TradeId = Id,
+                SellerId = SellerId,
+                SellerNick = SellerNick,
+                BuyerId = BuyerId,
+                BuyerNick = BuyerNick,
+                LogisticsType = OwnDelivery ? LogisticsType.OffLine : LogisticsType.Online,
+                ShippingType = ShippingType,
+                FreightPayer = HasPostFee ? FreightType.Seller : FreightType.Buyer,
+                ItemTitle = Title,
+                StoreId = StoreId,
+                TradeFrom = TradeFrom,
+                OrderIds = Orders.Select(x => x.Id).ToList(),
+                ReceiverAddress = ShippingAddress?.Address,
+                ReceiverCity = ShippingAddress?.City,
+                ReceiverCountry = ShippingAddress?.Country,
+                ReceiverDistrict = ShippingAddress?.District,
+                ReceiverMobile = ShippingAddress?.Mobile,
+                ReceiverName = ShippingAddress?.ReceiverName,
+                ReceiverPhone = ShippingAddress?.Phone,
+                ReceiverRegionId = ShippingAddress?.RegionId ?? 0,
+                ReceiverState = ShippingAddress?.State,
+                ReceiverTown = ShippingAddress?.Town,
+                ReceiverZip = ShippingAddress?.Zip,
+            };
+            return data;
         }
 
         /// <summary>

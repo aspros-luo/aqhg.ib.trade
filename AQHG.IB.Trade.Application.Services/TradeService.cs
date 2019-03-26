@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AQHG.IB.DTOs.Trade;
 using AQHG.IB.Trade.Domain;
 using Newtonsoft.Json;
 
@@ -145,14 +146,14 @@ namespace AQHG.IB.Trade.Application.Services
                     var result = await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
                     if (!result.IsSuccess) return SubmitResult.Fail(result.Message);
                     await _unitOfWork.RegisterDirty(trade);
-                    if(!await _unitOfWork.CommitAsync())return SubmitResult.Fail(result.Message);
+                    if (!await _unitOfWork.CommitAsync()) return SubmitResult.Fail(result.Message);
                     return SubmitResult.Success();
                 }
                 catch (Exception ex)
                 {
                     return SubmitResult.Fail($"取消交易失败: {ex.Message}");
                 }
-    
+
             }
             return SubmitResult.Fail("交易数据不存在");
         }
@@ -256,7 +257,8 @@ namespace AQHG.IB.Trade.Application.Services
                 {
                     foreach (var trade in trades)
                     {
-                        await trade.CreateLogisticsOrder();
+                        //                        await trade.CreateLogisticsOrder();
+                        await _logisticsService.CreateLogisticsOrder(trade.CreateLogisticsOrderData());
                     }
                     return SubmitResult.Success();
                 }
@@ -315,7 +317,7 @@ namespace AQHG.IB.Trade.Application.Services
             //            {
             //                query = _tradeRepository.GetByDistributor(userId, tradeId);
             //            }
-            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x=>x.Contact).FirstOrDefaultAsync();
+            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x => x.Contact).FirstOrDefaultAsync();
             var dto = Mapper.Map<TradeDetailDTO>(trade);
             dto.IsBought = userId == dto.BuyerId;
             var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
@@ -408,7 +410,7 @@ namespace AQHG.IB.Trade.Application.Services
             var query = _tradeRepository.GetAll().Where(x => !x.BuyerDeleted && !x.SellerDeleted);
             var userType = await _workContext.Get<UserType>("role");
             var userId = await _workContext.GetUserId();
-    
+
             if (userType == UserType.Buyer)
             {
                 query = query.Where(x => x.BuyerId == userId);
@@ -433,20 +435,14 @@ namespace AQHG.IB.Trade.Application.Services
             return await _tradeRepository.GetByBuyer(userId).Where(x => x.Status != TradeStatus.TradeFinished && x.Status != TradeStatus.TradeColsedByUser && x.Status != TradeStatus.TradeClosedAutomatical).AnyAsync();
         }
 
-        //        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
-        //        {
-        //            var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
-        //            if (trade != null)
-        //            {
-        //                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
-        //            }
-        //            return new List<TradeOrderDTO>();
-        //        }
-
-        public async Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId)
+        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
         {
             var trade = await _tradeRepository.Get(tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
-            return trade != null ? Mapper.Map<List<TradeOrdersDTO>>(trade.Orders) : new List<TradeOrdersDTO>();
+            if (trade != null)
+            {
+                return Mapper.Map<List<TradeOrderDTO>>(trade.Orders);
+            }
+            return new List<TradeOrderDTO>();
         }
 
         public async Task<bool> ValidAmount(string tradeIds, decimal amount)

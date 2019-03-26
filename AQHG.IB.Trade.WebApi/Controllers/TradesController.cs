@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.Domain.ValueObjects;
+using AQHG.IB.DTOs.Trade;
+using AQHG.IB.MessageModels.Trade;
 using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Common.Core;
 
@@ -273,19 +275,11 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return await _tradeService.ExistProcessingTrade(userId);
         }
 
-        //        [AllowAnonymous]
-        //		[Route("trade.inside.orders.get")]
-        //		[HttpGet]
-        //		public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
-        //		{
-        //			return await _tradeService.GetTradeOrders(tradeId);
-        //		}
-
-        [Route("trade.inside.orders.info.get")]
+        [Route("trade.inside.orders.get")]
         [HttpGet]
-        public async Task<List<TradeOrdersDTO>> GetTradeOrdersById(long tradeId)
+        public async Task<List<TradeOrderDTO>> GetTradeOrders(long tradeId)
         {
-            return await _tradeService.GetTradeOrdersById(tradeId);
+            return await _tradeService.GetTradeOrders(tradeId);
         }
 
         [Route("trade.inside.valid.amount")]
@@ -311,11 +305,20 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 
         [Route("trade.inside.pay")]
         [HttpGet]
-        public async Task<SubmitResult> Pay(string tradeIds,string payNo,decimal amount)
+        public async Task<SubmitResult> Pay(string tradeIds, string payNo, decimal amount)
         {
             var ids = tradeIds.Split(',').Select(long.Parse).ToList();
-            return await _tradeService.PaySuccessed(ids,PayType.None,payNo,DateTime.Now, amount);
+            return await _tradeService.PaySuccessed(ids, PayType.None, payNo, DateTime.Now, amount);
         }
+
+        [Route("trade.inside.conform.delivery")]
+        [HttpPost]
+        public async Task<SubmitResult> ComformDelivery([FromBody] TradeConfirmDeliveryModel data)
+        {
+            var result = await _tradeService.ConfirmDelivery(data.TradeId, data.OrderIds, data.IsPartCosign, data.ShipingNo, data.LogisticsCompany, data.ShippingType);
+            return result;
+        }
+
         #endregion
     }
 }
