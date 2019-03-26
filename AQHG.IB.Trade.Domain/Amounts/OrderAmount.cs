@@ -12,10 +12,7 @@ namespace AQHG.IB.Trade.Domain
 
         #region Properties
 
-        public long Id
-        {
-            get { return OrderAmountId; }
-        }
+        public long Id => OrderAmountId;
 
         /// <summary>
         /// 子订单账务ID

@@ -137,16 +137,11 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                         foreach (var trade in trades)
                         {
                             await commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
-                            //交易支付后更改首单状态
-//                            if (JsonConvert.DeserializeObject<FirstOrderModel>(trade.Feature).FirstOrder)
-//                            {
-//                                await busClient.PublishAsync(new UserCreateFirstOrderModel { UserId = trade.BuyerId, HasTrade = false });
-//                            }
                         }
-                       
                     }
                     else
                     {
+                        Console.WriteLine("交易/订单数据保存失败（支付超时时）");
 //                        await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单数据保存失败（支付超时时）", ErrorMsg = "" });
                     }
                 }
@@ -154,6 +149,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex);
 //                await busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), Memo = "交易/订单处理失败（支付超时时）", ErrorMsg = ex.Message });
             }
         }
@@ -172,7 +168,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                 {
                     tradeIds.Add(trade.TradeId);
                     trade.ConfirmGoods();
-                    await trade.ConfirmGoodsed();
+                    await trade.SettleAmount();
                     await unitOfWork.RegisterDirty(trade);
                 }
                 if (trades.Count > 0)
@@ -250,64 +246,6 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
             {
 //                await busClient.PublishAsync(new OperationLogModel { Memo = "获取物流流转信息失败（定时执行时）", ErrorMsg = ex.Message });
             }
-        }
-
-//        public static async Task UpdateKaolaStock()
-//        {
-//            var busClient = ServiceLocator.Instance.GetService<IBusClient>();
-//            var storageService = ServiceLocator.Instance.GetService<IStorageService>();
-//
-//            try
-//            {
-//                await storageService.UpdateKaolaStock(SupplierInfo.SinoSkyInternationnal);
-//                Console.WriteLine("UpdateKaolaStock!");
-//            }
-//            catch (Exception ex)
-//            {
-//                await busClient.PublishAsync(new OperationLogModel { Memo = "更新考拉库存失败（定时执行时）", ErrorMsg = ex.Message });
-//            }
-//        }
-
-
-//        public static async Task RateTrade()
-//        {
-//            var busClient = ServiceLocator.Instance.GetService<IBusClient>();
-//            var tradeRateService = ServiceLocator.Instance.GetService<ITradeRateService>();
-//            var userService = ServiceLocator.Instance.GetService<IUserService>();
-//            var tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
-//            try
-//            {
-//                var trades = await tradeRepository.GetAll().Include(x => x.Orders).Where(x => x.Status == TradeStatus.TradeFinished && x.GmtModified < DateTime.Now.AddDays(15) && !x.BuyerDeleted && !x.SellerDeleted).ToListAsync();
-//                var rateTradeModels= new List<RateTradeModel>();
-//                foreach (var trade in trades)
-//                {
-//                    rateTradeModels.AddRange(trade.Orders.Select(order => new RateTradeModel()
-//                    {
-//                        UserId = order.BuyerId, Nick = order.BuyerNick, Avatar = userService.GetUser(order.BuyerId).Result.Avatar, TradeId = trade.TradeId, OrderId = order.OrderId, ItemId = order.ItemId, Properties = order.PropertiesName, SkuId = order.SkuId, PicUrl = order.PicUrl,Title = order.Title
-//                    }));
-//                }
-//                await tradeRateService.RateTradeWithTimeOut(rateTradeModels);
-//                Console.WriteLine("Rate Trade!");
-//            }
-//            catch (Exception ex)
-//            {
-////                await busClient.PublishAsync(new OperationLogModel { Memo = "自动评价（定时执行时）", ErrorMsg = ex.StackTrace });
-//            }
-//        }
-
-        class RateTradeModel
-        {
-            public  long UserId { get; set; }
-            public string Nick { get; set; }
-            public string Avatar { get; set; }
-            public long TradeId { get; set; }
-            public long OrderId { get; set; }
-            public long ItemId { get; set; }
-            public string Properties { get; set; }
-            public string Title { get; set; }
-            public long SkuId { get; set; }
-            public string PicUrl { get; set; }
-            
         }
     }
 }

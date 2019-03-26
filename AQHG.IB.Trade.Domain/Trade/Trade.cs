@@ -599,7 +599,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// 交易结算
         /// </summary>
         /// <returns></returns>
-        public async Task ConfirmGoodsed()
+        public async Task SettleAmount()
         {
             //交易结算
             var tradeAmount = Mapper.Map<TradeAmount>(this);

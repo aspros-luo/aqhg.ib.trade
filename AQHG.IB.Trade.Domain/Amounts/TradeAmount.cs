@@ -15,10 +15,7 @@ namespace AQHG.IB.Trade.Domain
 
         #region Properties
 
-        public long Id
-        {
-            get { return TradeAmountId; }
-        }
+        public long Id => TradeAmountId;
 
         /// <summary>
         /// 交易账务ID

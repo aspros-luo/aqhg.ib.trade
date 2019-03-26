@@ -217,7 +217,7 @@ namespace AQHG.IB.Trade.Application.Services
             try
             {
                 trade.ConfirmGoods();
-                await trade.ConfirmGoodsed();
+                await trade.SettleAmount();
                 await _unitOfWork.RegisterDirty(trade);
                 if (!await _unitOfWork.CommitAsync()) return SubmitResult.Fail("确认收货失败");
                 return SubmitResult.Success();
