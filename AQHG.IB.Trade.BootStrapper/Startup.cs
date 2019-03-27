@@ -1,5 +1,6 @@
 ﻿using AQHG.IB.DTOs;
 using AQHG.IB.DTOs.Item;
+using AQHG.IB.DTOs.Trade;
 using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
 using AQHG.IB.Trade.Application.DTOs.Cart;
@@ -170,9 +171,9 @@ namespace AQHG.IB.Trade.BootStrapper
                 cfg.CreateMap<TradeShippingAddress, ShippingAddressSellerDTO>()
                     .AfterMap((src, dest) => dest.DetailAddress = src.GetDetailAddress());
 
-//                cfg.CreateMap<Domain.Order, TradeOrderDTO>()
-//                      .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
-//                    ;
+                cfg.CreateMap<Domain.Order, TradeOrderDTO>()
+                      .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
+                    ;
 
                 cfg.CreateMap<Domain.Order, TradeOrdersDTO>()
                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
