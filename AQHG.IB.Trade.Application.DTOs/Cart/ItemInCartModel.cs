@@ -21,7 +21,8 @@ namespace AQHG.IB.Trade.Application.DTOs.Cart
 
         public int Num { get; set; }
 
-        public int Quantity { get; set; }
+        public int ItemQuantity { get; set; }
+        public int SkuQuantity { get; set; }
 
         public decimal Price { get; set; }
 

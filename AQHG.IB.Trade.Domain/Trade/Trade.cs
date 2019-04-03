@@ -331,7 +331,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// 是否自提
         /// </summary>
         public bool OwnDelivery { get; protected set; }
-  
+
         public virtual TradeShippingAddress ShippingAddress { get; protected set; }
         public virtual List<Order> Orders { get; protected set; }
         public virtual TradeContact Contact { get; protected set; }
@@ -388,7 +388,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             PayTimeout = null;
             Orders.ForEach(x => x.PayWithSuccessed(payType));
             ReceivedPayment = totalAmount;
-           
+
 
             if (TradeModel == TradeModel.Bonded)
             {
@@ -396,6 +396,11 @@ namespace AQHG.IB.Trade.Domain.Trade
                 //to do（推送订单信息到通联）
                 //to do（推送订单信息到电子口岸）
             }
+
+            //todo 创建采购单
+            //  _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
+            //  var purcharse = Mapper.map<Purcharse>(this);
+            //  await _eventBus.Publish(purcharse);
         }
 
         /// <summary>
@@ -483,7 +488,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// <summary>
         /// 还原余额和库存
         /// </summary>
-        public ItemInventoryUpdateWithOrderModel ReductionBanlanceAndQuantity(InventoryAction inventoryAction= InventoryAction.UnLock)
+        public ItemInventoryUpdateWithOrderModel ReductionBanlanceAndQuantity(InventoryAction inventoryAction = InventoryAction.UnLock)
         {
             var skuInventorys = new List<SkuInventoryUpdateModel>();
             Orders.ForEach(x => skuInventorys.Add(new SkuInventoryUpdateModel { SkuId = x.SkuId, Quantity = x.Num }));
@@ -577,7 +582,7 @@ namespace AQHG.IB.Trade.Domain.Trade
                 }
             }
         }
-        
+
         /// <summary>
         /// 确认收货
         /// </summary>
@@ -608,7 +613,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
             await _eventBus.Publish(tradeAmount);
 
-//            _busClient = ServiceLocator.Instance.GetService<IBusClient>();
+            //            _busClient = ServiceLocator.Instance.GetService<IBusClient>();
             //finish to do 所属分销商增加销售明细（定时更新店铺业绩统计，每天执行一次昨天的订单）
             //            await _busClient.PublishAsync(new DistributionShopSaleModel { ShopId = ShopId, UserId = SellerId, TradeId = Id, TotalFee = TotalFee, RefundFee = RefundFee, EndTime = EndTime.Value, CashCommission = CashCommission, VirtualCommission = VirtualCommission });
         }
@@ -712,7 +717,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         {
             ShippingAddress = new TradeShippingAddress(receiverName, state, city, district, address, zip, mobile, phone,
                 identityId);
-            GmtModified=DateTime.Now;
+            GmtModified = DateTime.Now;
         }
     }
 }
