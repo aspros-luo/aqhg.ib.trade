@@ -305,10 +305,10 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 
         [Route("trade.inside.pay")]
         [HttpGet]
-        public async Task<SubmitResult> Pay(string tradeIds, string payNo, decimal amount)
+        public async Task<SubmitResult> Pay(string tradeIds, string payNo, decimal amount,PayType payType=PayType.None)
         {
             var ids = tradeIds.Split(',').Select(long.Parse).ToList();
-            return await _tradeService.PaySuccessed(ids, PayType.None, payNo, DateTime.Now, amount);
+            return await _tradeService.PaySuccessed(ids, payType, payNo, DateTime.Now, amount);
         }
 
         [Route("trade.inside.conform.delivery")]
