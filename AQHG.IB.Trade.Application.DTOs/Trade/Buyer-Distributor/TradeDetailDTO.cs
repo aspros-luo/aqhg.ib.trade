@@ -46,13 +46,7 @@ namespace AQHG.IB.Trade.Application.DTOs
         public string TradeOperate { get; set; }
 
         public double PayTimeoutMs { get; set; }
-
-        public decimal CashBalanceFee { get; set; }
-
-        public decimal VirtualBalanceFee { get; set; }
-
-        public decimal Commission { get; set; }
-
+        
         public decimal PurchaseAmount { get; set; }
 
         public long DistributorId { get; set; }

@@ -59,7 +59,6 @@ namespace AQHG.IB.Trade.Application.DTOs
         public ShippingAddressSellerDTO ShippingAddress { get; set; }
         public PostTradeContactDTO Contact { get; set; }
         public string Memo { get; set; }
-
 		public string Remark { get; set; }
 
 //        public TraceDTO Trace { get; set; }

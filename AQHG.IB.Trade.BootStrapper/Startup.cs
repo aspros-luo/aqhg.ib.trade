@@ -115,6 +115,8 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
+                    .ForMember(dest => dest.Memo, opt => opt.MapFrom(src => src.BuyerMemo))
+                    .ForMember(dest => dest.Remark, opt => opt.MapFrom(src => src.SellerMemo))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderSellerDTO>()
@@ -140,6 +142,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))              
+                    .ForMember(dest => dest.Memo, opt => opt.MapFrom(src => src.BuyerMemo))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDTO>()
