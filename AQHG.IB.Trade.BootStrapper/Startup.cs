@@ -105,6 +105,8 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
+                    .ForMember(dest => dest.Memo, opt => opt.MapFrom(src => src.BuyerMemo))
+                    .ForMember(dest => dest.Remark, opt => opt.MapFrom(src => src.SellerMemo))
                     ;
 
                 cfg.CreateMap<Domain.Trade.Trade, TradeDetailSellerDTO>()
