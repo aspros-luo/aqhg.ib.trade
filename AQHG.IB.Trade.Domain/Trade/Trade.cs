@@ -15,6 +15,8 @@ using System.Threading.Tasks;
 using AQHG.Domain.ValueObjects;
 using AQHG.IB.MessageModels.Item;
 using AQHG.IB.MessageModels.Logistics;
+using AQHG.IB.Trade.Domain.Events;
+using AQHG.IB.Trade.Domain.Purchase;
 
 namespace AQHG.IB.Trade.Domain.Trade
 {
@@ -401,6 +403,16 @@ namespace AQHG.IB.Trade.Domain.Trade
             //  _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
             //  var purcharse = Mapper.map<Purcharse>(this);
             //  await _eventBus.Publish(purcharse);
+        }
+
+        public async Task CreatePurcharesCart()
+        {
+            var pCarts = Mapper.Map<List<PurchaseCartCreateEvent>>(Orders);
+            _eventBus = ServiceLocator.Instance.GetService<IEventBus>();
+            foreach (var pCart in pCarts)
+            {
+                await _eventBus.Publish(pCart);
+            }
         }
 
         /// <summary>

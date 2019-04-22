@@ -17,7 +17,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.IB.DTOs.Trade;
+using AQHG.IB.Trade.Application.DTOs.Purchase;
 using AQHG.IB.Trade.Domain;
+using AQHG.IB.Trade.Domain.Purchase;
 using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.Services
@@ -25,7 +27,6 @@ namespace AQHG.IB.Trade.Application.Services
     public class TradeService : ITradeService
     {
         private readonly ICommodityService _commodityService;
-        private readonly IUserService _userService;
         private readonly ITradeRepository _tradeRepository;
         private readonly ICreateTradeService _createTradeService;
         private readonly ITradeOperateService _tradeOperateService;
@@ -33,28 +34,31 @@ namespace AQHG.IB.Trade.Application.Services
         private readonly IBusClient _busClient;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IWorkContext _workContext;
-        private readonly ITradeAmountRepository _tradeAmountRepository;
         private readonly ILogisticsService _logisticsService;
+        private readonly IPurchaseCartRepository _purchaseCartRepository;
+        private readonly IPurchaseRepository _purchaseRepository;
         public TradeService(IUnitOfWork unitOfWork,
             ITradeRepository tradeRepository,
-            IUserService userService,
             ICommodityService commodityService,
             ICreateTradeService createTradeService,
             ITradeOperateService tradeOperateService,
             ICartRepository cartRepository,
             IBusClient busClient,
-            IWorkContext workContext, ITradeAmountRepository tradeAmountRepository, ILogisticsService logisticsService)
+            IWorkContext workContext,
+            ILogisticsService logisticsService,
+            IPurchaseCartRepository purchaseCartRepository,
+            IPurchaseRepository purchaseRepository)
         {
             _unitOfWork = unitOfWork;
             _commodityService = commodityService;
-            _userService = userService;
             _tradeRepository = tradeRepository;
             _createTradeService = createTradeService;
             _tradeOperateService = tradeOperateService;
             _cartRepository = cartRepository;
             _workContext = workContext;
-            _tradeAmountRepository = tradeAmountRepository;
             _logisticsService = logisticsService;
+            _purchaseCartRepository = purchaseCartRepository;
+            _purchaseRepository = purchaseRepository;
             _busClient = busClient;
         }
 
@@ -250,7 +254,10 @@ namespace AQHG.IB.Trade.Application.Services
                 foreach (var trade in trades)
                 {
                     trade.PayWithSuccessed(payType, payNo, payTime, totalAmount);
+                    //扣减库存
                     await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity(InventoryAction.Reduce));
+                    //创建商家采购清单
+                    await trade.CreatePurcharesCart();
                     await _unitOfWork.RegisterDirty(trade);
                 }
                 if (await _unitOfWork.CommitAsync())
@@ -288,6 +295,8 @@ namespace AQHG.IB.Trade.Application.Services
         }
 
         #endregion
+
+        #region 交易显示
 
         public async Task<PagingResult<TradeDTO>> GetTrades(TradeTabCode tradeTabCode, int pageIndex, int pageSize)
         {
@@ -401,7 +410,6 @@ namespace AQHG.IB.Trade.Application.Services
             return tradeDTO;
         }
 
-
         public async Task<TradeStatisticsDTO> GetStatistics()
         {
             var statisticsDto = new TradeStatisticsDTO();
@@ -427,6 +435,106 @@ namespace AQHG.IB.Trade.Application.Services
             statisticsDto.TodayPayment = await query.Where(x => x.Status != TradeStatus.TradeColsedByUser && x.GmtCreated >= startDateTime && x.GmtCreated <= endDateTime).SumAsync(x => x.Payment);
             return statisticsDto;
         }
+
+        #endregion
+
+        #region 采购单操作
+
+        public async Task<SubmitResult> PurchaseSkus(PostPurchaseSkuDTO data)
+        {
+            try
+            {
+                var sellerId = await _workContext.GetUserId();
+                var sellerName = await _workContext.GetUserName();
+                var items = await _commodityService.GetBySkuIds(data.Skus.Select(s => s.SkuId).ToList());
+                var purchaseId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds + new Random().Next(10, 99).ToString() + sellerId);
+                var purchaseOrders = new List<PurchaseOrder>();
+                foreach (var item in items)
+                {
+                    var purchaseOrderNum = data.Skus.FirstOrDefault(s => s.SkuId == item.SkuId).Num;
+                    var purchaseOrder = new PurchaseOrder(purchaseId, item.CatId, item.BrandId, item.BrandName, item.ItemId, item.SkuId, item.OuterSkuId,
+                       purchaseOrderNum, item.Price, item.Price * purchaseOrderNum, item.PicUrl, item.TaxRate, item.PostFee, item.Title, item.PropertiesName);
+                    purchaseOrders.Add(purchaseOrder);
+                }
+                var puchase = new Purchase(purchaseId, sellerId, sellerName, data.TotalFee, data.Memo, string.Join(",", data.MenoPics), purchaseOrders);
+
+                await _unitOfWork.RegisterNew(puchase);
+                if (await _unitOfWork.CommitAsync())
+                {
+                    foreach (var sku in data.Skus)
+                    {
+                        var purchaseCarts = await 
+                            _purchaseCartRepository.GetBySellerAndSkuId(sellerId, sku.SkuId).FirstOrDefaultAsync();
+                        if (purchaseCarts.Num == sku.Num)
+                        {
+                            await _unitOfWork.RegisterDeleted(purchaseCarts);
+                        }
+                        else
+                        {
+                            purchaseCarts.AddOrUpdateNum(-sku.Num);
+                            await _unitOfWork.RegisterDirty(purchaseCarts);
+                        }
+                    }
+                    await _unitOfWork.CommitAsync();
+                  
+                    return SubmitResult.Success();
+                }
+                return SubmitResult.Fail("创建采购单失败");
+            }
+            catch (Exception e)
+            {
+                return SubmitResult.Fail(e.Message);
+            }
+        }
+
+        #endregion
+
+        #region 采购单清单展示
+
+        public async Task<PurchaseCartStatisticsDTO> GetPurchaseCartStatistics()
+        {
+            var sellerId = await _workContext.GetUserId();
+            var purchaseCarts = await _purchaseCartRepository.GetBySeller(sellerId).ToListAsync();
+            var cartNums = purchaseCarts.Sum(c => c.Num);
+            var cartTotalFee = purchaseCarts.Sum(c => c.Price * c.Num);
+            var purchases = await _purchaseRepository.GetPurchaseBySellerId(sellerId).Include(p => p.PurchaseOrders).ToListAsync();
+            var purchaseNums = 0;
+            var purchaseTotalFee = 0m;
+            purchases.ForEach(p =>
+            {
+                purchaseNums += p.PurchaseOrders.Sum(o => o.Num);
+                purchaseTotalFee += p.PurchaseOrders.Sum(o => o.TotalFee);
+            });
+            return new PurchaseCartStatisticsDTO
+            {
+                Num = cartNums + purchaseNums,
+                TotalFee = cartTotalFee + purchaseTotalFee
+            };
+        }
+
+        public async Task<PagingResult<PurchaseCartDTO>> GetWaitPurchases(string catIds, int pageIndex = 1, int pageSize = 10)
+        {
+            var pagingParams = new PagingParams(pageIndex, pageSize);
+            var sellerId = await _workContext.GetUserId();
+            var query = _purchaseCartRepository.SearchPurchaseCarts(string.IsNullOrEmpty(catIds) ? new List<long>() : catIds.Split(',').Select(long.Parse).ToList(), sellerId);
+            var purchaseCarts = await query.OrderByDescending(x => x.GmtModified).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
+            var totalCount = await query.CountAsync();
+            var purchaseCartDtos = Mapper.Map<List<PurchaseCartDTO>>(purchaseCarts);
+            return new PagingResult<PurchaseCartDTO>(purchaseCartDtos, totalCount, pagingParams.PageSize);
+        }
+
+        public async Task<PagingResult<PurchaseDTO>> GetPurchases(int pageIndex = 1, int pageSize = 10)
+        {
+            var pagingParams = new PagingParams(pageIndex, pageSize);
+            var sellerId = await _workContext.GetUserId();
+            var query = _purchaseRepository.GetPurchaseBySellerId(sellerId);
+            var purchases = await query.Include(p => p.PurchaseOrders).OrderByDescending(x => x.GmtModified).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
+            var totalCount = await query.CountAsync();
+            var purchaseDtos = Mapper.Map<List<PurchaseDTO>>(purchases);
+            return new PagingResult<PurchaseDTO>(purchaseDtos, totalCount, pagingParams.PageSize);
+        }
+
+        #endregion
 
         #region inside
 
@@ -471,6 +579,8 @@ namespace AQHG.IB.Trade.Application.Services
             await _unitOfWork.RegisterDirty(trade);
             return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("修改商家备注失败!");
         }
+
+
 
         //        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
         //        {

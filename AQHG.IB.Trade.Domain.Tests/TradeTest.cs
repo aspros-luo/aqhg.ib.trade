@@ -29,7 +29,7 @@ namespace AQHG.IB.Trade.Domain.Tests
         public async Task Create()
         {
             var orders = new List<Order>();
-            var order = new Order(1, 12, 12, 0, 0, "", "", 1021,
+            var order = new Order(1, 12, 12, 0, 0, "","", "", 1021,
                                   "", buyerId, "a", "title", "pic", 10, 1,
                                   "pro", 0,0, 0, 0);
             orders.Add(order);

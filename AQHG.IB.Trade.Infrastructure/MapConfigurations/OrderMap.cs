@@ -18,6 +18,7 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.SkuId).HasColumnName("sku_id");
             builder.Property(p => p.CatId).HasColumnName("cat_id");
             builder.Property(p => p.BrandId).HasColumnName("brand_id");
+            builder.Property(p => p.BrandName).HasColumnName("brand_name");
             builder.Property(p => p.OuterItemId).HasMaxLength(192).HasColumnName("outer_item_id");
             builder.Property(p => p.OuterSkuId).HasMaxLength(192).HasColumnName("outer_sku_id");
             builder.Property(p => p.SellerId).HasColumnName("seller_id");

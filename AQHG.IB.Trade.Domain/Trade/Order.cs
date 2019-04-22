@@ -19,7 +19,7 @@ namespace AQHG.IB.Trade.Domain
         public Order()
         { }
 
-        public Order(long tradeId, long itemId, long skuId, long catId, long brandId, string outerItemId,
+        public Order(long tradeId, long itemId, long skuId, long catId, long brandId, string brandName, string outerItemId,
             string outerSkuId, long sellerId, string sellerNick, long buyerId, string buyerNick,
             string title, string picUrl, decimal price, int num, string propertiesName,
             int taxRate, decimal postFee, ShippingType shippingType, long inventoryId)
@@ -30,6 +30,7 @@ namespace AQHG.IB.Trade.Domain
             SkuId = skuId;
             CatId = catId;
             BrandId = brandId;
+            BrandName = brandName;
             OuterItemId = outerItemId;
             OuterSkuId = outerSkuId;
             SellerId = sellerId;
@@ -83,6 +84,11 @@ namespace AQHG.IB.Trade.Domain
         /// 记录商品对应的品牌id
         /// </summary>
         public long BrandId { get; protected set; }
+
+        /// <summary>
+        /// 商品对应的品牌名称
+        /// </summary>
+        public string BrandName { get; protected set; }
 
         /// <summary>
         /// 商家外部编码(可与商家外部系统对接)。外部商家自己定义的商品Item的id

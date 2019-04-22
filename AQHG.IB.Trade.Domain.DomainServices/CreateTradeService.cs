@@ -104,7 +104,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
                     //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
 
-                  
+
                     var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
                     if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
 
@@ -114,7 +114,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                         var itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId);
                         if (itemDto != null)
                         {
-                            var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.OuterItemId, item.OuterSkuId, item.SellerId,
+                            var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.BrandName, item.OuterItemId, item.OuterSkuId, item.SellerId,
                                 item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num,
                                 item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0);
                             orders.Add(order);
@@ -141,7 +141,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     trades.Add(trade);
                 }
 
-    
+
                 //finish to do（调用商品服务预扣库存）
                 var skuInventorys = new List<SkuInventoryUpdateModel>();
                 createTrade.SplitTrades.ForEach(splitTrade =>
@@ -162,31 +162,31 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 };
 
                 var result = await _commodityService.UpdateInventory(data);
-                if (!result.IsSuccess) throw new ArgumentException("预扣商品库存失败"+result.Message);
-//                var executeSequenceSuccess = true;
-//                var withholdQuantitySequenceErrorMsg = "";
-//                var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
-//                .PublishAsync(data)
-//                .When<WithholdQuantityFailedModel, MessageContext>(
-//                    (failed, context) =>
-//                    {
-//                        executeSequenceSuccess = false;
-//                        withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
-//                        return Task.FromResult(true);
-//                    }, it => it.AbortsExecution())
-//                .Complete<WithholdQuantitySuccessedModel>());
-//                await withholdQuantitySequence.Task;
-//                if (!executeSequenceSuccess)
-//                {
-//                    //                await _busClient.PublishAsync(new OperationLogModel { EntityId = "", CurrentUserId = buyerId, Memo = "预扣商品库存失败（创建交易时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
-//                    throw new ArgumentException("预扣商品库存失败");
-//                }
+                if (!result.IsSuccess) throw new ArgumentException("预扣商品库存失败" + result.Message);
+                //                var executeSequenceSuccess = true;
+                //                var withholdQuantitySequenceErrorMsg = "";
+                //                var withholdQuantitySequence = _busClient.ExecuteSequence(s => s
+                //                .PublishAsync(data)
+                //                .When<WithholdQuantityFailedModel, MessageContext>(
+                //                    (failed, context) =>
+                //                    {
+                //                        executeSequenceSuccess = false;
+                //                        withholdQuantitySequenceErrorMsg = failed.ErrorMsg;
+                //                        return Task.FromResult(true);
+                //                    }, it => it.AbortsExecution())
+                //                .Complete<WithholdQuantitySuccessedModel>());
+                //                await withholdQuantitySequence.Task;
+                //                if (!executeSequenceSuccess)
+                //                {
+                //                    //                await _busClient.PublishAsync(new OperationLogModel { EntityId = "", CurrentUserId = buyerId, Memo = "预扣商品库存失败（创建交易时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
+                //                    throw new ArgumentException("预扣商品库存失败");
+                //                }
                 return trades;
 
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message+e.StackTrace);
+                Console.WriteLine(e.Message + e.StackTrace);
                 throw;
             }
         }

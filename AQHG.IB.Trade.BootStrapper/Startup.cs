@@ -1,9 +1,11 @@
-﻿using AQHG.IB.DTOs;
+﻿using System.Collections.Generic;
+using AQHG.IB.DTOs;
 using AQHG.IB.DTOs.Item;
 using AQHG.IB.DTOs.Trade;
 using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.Application.DTOs.BuildTrade;
 using AQHG.IB.Trade.Application.DTOs.Cart;
+using AQHG.IB.Trade.Application.DTOs.Purchase;
 using AQHG.IB.Trade.Application.DTOs.Trade;
 using AQHG.IB.Trade.Application.Interfaces;
 using AQHG.IB.Trade.Application.Services;
@@ -12,6 +14,7 @@ using AQHG.IB.Trade.Domain.DomainEvents;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Domain.EventHandlers;
 using AQHG.IB.Trade.Domain.Events;
+using AQHG.IB.Trade.Domain.Purchase;
 using AQHG.IB.Trade.Domain.Trade;
 using AQHG.IB.Trade.Infrastructure;
 using AQHG.IB.Trade.Query.Interfaces;
@@ -53,17 +56,19 @@ namespace AQHG.IB.Trade.BootStrapper
             services.AddTransient<IRefundRepository, RefundRepository>();
             services.AddTransient<IOrderAmountRepository, OrderAmountRepository>();
             services.AddTransient<ITradeAmountRepository, TradeAmountRepository>();
+            services.AddTransient<IPurchaseCartRepository, PurchaseCartRepository>();
+            services.AddTransient<IPurchaseRepository, PurchaseRepository>();
 
             services.AddTransient<ICartService, CartService>();
             services.AddTransient<ITradeService, TradeService>();
             services.AddTransient<IRefundService, RefundService>();
 
             services.AddTransient<ICommodityService, CommodityService>();
-            
+
             services.AddTransient<IShopService, ShopService>();
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<ILogisticsService, LogisticsService>();
-            
+
             services.AddTransient<ICartQuerySerivce, CartQuerySerivce>();
 
             services.AddTransient<ICreateTradeService, CreateTradeService>();
@@ -75,6 +80,7 @@ namespace AQHG.IB.Trade.BootStrapper
             services.AddTransient<IEventHandler<TradeAmount>, TradeFinishedEventHandler>();
             services.AddTransient<IEventHandler<RefundChanagedEvent>, RefundChanagedEventHandler>();
             services.AddTransient<IEventHandler<RefundCancelEvent>, RefundCancelEventHandler>();
+            services.AddTransient<IEventHandler<PurchaseCartCreateEvent>, PurchaseCartCreateEventHandler>();
 
             ConfigureMapper();
         }
@@ -110,9 +116,9 @@ namespace AQHG.IB.Trade.BootStrapper
                     ;
 
                 cfg.CreateMap<Domain.Trade.Trade, TradeDetailSellerDTO>()
-                    .ForMember(dest => dest.PayTimeoutMs, opt => opt.MapFrom(src => src.PayTimeout.HasValue? src.PayTimeout.Value.GetTotalMilliseconds() : 0))
-                    .ForMember(dest => dest.ConsignTimeoutMs, opt => opt.MapFrom(src => src.ConsignTimeout.HasValue? src.ConsignTimeout.Value.GetTotalMilliseconds() : 0))
-                    .ForMember(dest => dest.EndTimeoutMs, opt => opt.MapFrom(src => src.EndTimeout.HasValue? src.EndTimeout.Value.GetTotalMilliseconds() : 0))
+                    .ForMember(dest => dest.PayTimeoutMs, opt => opt.MapFrom(src => src.PayTimeout.HasValue ? src.PayTimeout.Value.GetTotalMilliseconds() : 0))
+                    .ForMember(dest => dest.ConsignTimeoutMs, opt => opt.MapFrom(src => src.ConsignTimeout.HasValue ? src.ConsignTimeout.Value.GetTotalMilliseconds() : 0))
+                    .ForMember(dest => dest.EndTimeoutMs, opt => opt.MapFrom(src => src.EndTimeout.HasValue ? src.EndTimeout.Value.GetTotalMilliseconds() : 0))
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
@@ -143,14 +149,14 @@ namespace AQHG.IB.Trade.BootStrapper
                     .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                     .ForMember(dest => dest.PayType, opt => opt.MapFrom(src => src.PayType.GetKeyValue()))
                     .ForMember(dest => dest.TradeModel, opt => opt.MapFrom(src => src.TradeModel.GetKeyValue()))
-                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))              
+                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     .ForMember(dest => dest.Memo, opt => opt.MapFrom(src => src.BuyerMemo))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
                     .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
-                    
+
                     .AfterMap((src, dest) => dest.OrderOperate = src.GetOrderOperate());
 
                 cfg.CreateMap<Domain.Order, OrderDetailDTO>()
@@ -163,7 +169,7 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<PostTradeContactDTO, TradeContact>();
 
-                cfg.CreateMap<TradeContact,PostTradeContactDTO>();
+                cfg.CreateMap<TradeContact, PostTradeContactDTO>();
 
 
                 cfg.CreateMap<PostTradeShippingAddressDTO, TradeShippingAddress>();
@@ -236,9 +242,21 @@ namespace AQHG.IB.Trade.BootStrapper
                    .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
                    ;
 
-//                cfg.CreateMap<Domain.Trade.Trade, TradePayInfoDTO>()
-//                 .ForMember(dest => dest.PayOutTime, opt => opt.MapFrom(src => src.PayTimeout))
-//                 ;
+                cfg.CreateMap<Order, PurchaseCartCreateEvent>()
+                   .ForMember(dest => dest.PropName, opt => opt.MapFrom(src => src.PropertiesName))
+                   ;
+
+                cfg.CreateMap<PurchaseCart, PurchaseCartDTO>();
+
+                cfg.CreateMap<PurchaseOrder, PurchaseOrderDTO>()
+                  .ForMember(dest => dest.PropName, opt => opt.MapFrom(src => src.SkuProperties))
+                  ;
+
+                cfg.CreateMap<Purchase, PurchaseDTO>()
+                    .ForMember(dest => dest.Orders, opt => opt.MapFrom(src => Mapper.Map<List<PurchaseOrderDTO>>(src.PurchaseOrders)))
+                    .ForMember(dest => dest.OrderCount, opt => opt.MapFrom(src => src.PurchaseOrders.Count))
+                    .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.GmtCreated))
+                    ;
             });
         }
     }

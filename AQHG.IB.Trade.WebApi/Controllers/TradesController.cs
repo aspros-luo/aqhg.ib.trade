@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using AQHG.Domain.ValueObjects;
 using AQHG.IB.DTOs.Trade;
 using AQHG.IB.MessageModels.Trade;
+using AQHG.IB.Trade.Application.DTOs.Purchase;
 using AQHG.IB.ValueObjects;
 using AQHG.Infrastructure.Common.Core;
 
@@ -254,7 +255,6 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return Ok(new { trade = trade });
         }
 
-
         [Route("trade.page.pay.get")]
         [HttpGet]
         [CustomSwaggerResponse("trade", typeof(PayTradeDTO))]
@@ -264,6 +264,41 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return Ok(new { trade = trade });
         }
 
+        [Authorize]
+        [Route("trade.page.purchase.create")]
+        [HttpPost]
+        public async Task<IActionResult> CreatePurchase([FromBody] PostPurchaseSkuDTO data)
+        {
+            var result = await _tradeService.PurchaseSkus(data);
+            return result.IsSuccess ? Ok(result.Data) : Fail(result.Message);
+        }
+
+        [Authorize]
+        [Route("trade.page.purchase.statistics")]
+        [HttpGet]
+        public async Task<IActionResult> GetPurchaseCartStatistics()
+        {
+            var purchaseStatistics = await _tradeService.GetPurchaseCartStatistics();
+            return Ok(new { purchase_statistics = purchaseStatistics });
+        }
+
+        [Authorize]
+        [Route("trade.page.wait.purchase.get")]
+        [HttpGet]
+        public async Task<IActionResult> GetWaitPurchases(string catIds="", int pageIndex = 1, int pageSize = 10)
+        {
+            var waitPurchase = await _tradeService.GetWaitPurchases(catIds, pageIndex, pageSize);
+            return Ok(new { wait_purchase = waitPurchase });
+        }
+
+        [Authorize]
+        [Route("trade.page.purchase.get")]
+        [HttpGet]
+        public async Task<IActionResult> GetPurchases(int pageIndex = 1, int pageSize = 10)
+        {
+            var purchase = await _tradeService.GetPurchases(pageIndex, pageSize);
+            return Ok(new { purchase = purchase });
+        }
 
         #region inside
 
@@ -305,7 +340,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
 
         [Route("trade.inside.pay")]
         [HttpGet]
-        public async Task<SubmitResult> Pay(string tradeIds, string payNo, decimal amount,PayType payType=PayType.None)
+        public async Task<SubmitResult> Pay(string tradeIds, string payNo, decimal amount, PayType payType = PayType.None)
         {
             var ids = tradeIds.Split(',').Select(long.Parse).ToList();
             return await _tradeService.PaySuccessed(ids, payType, payNo, DateTime.Now, amount);
