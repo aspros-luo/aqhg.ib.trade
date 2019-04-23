@@ -270,7 +270,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         public async Task<IActionResult> CreatePurchase([FromBody] PostPurchaseSkuDTO data)
         {
             var result = await _tradeService.PurchaseSkus(data);
-            return result.IsSuccess ? Ok(result.Data) : Fail(result.Message);
+            return result.IsSuccess ? Success() : Fail(result.Message);
         }
 
         [Authorize]
