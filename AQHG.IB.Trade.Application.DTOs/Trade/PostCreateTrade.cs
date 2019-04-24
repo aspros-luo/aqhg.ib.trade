@@ -12,9 +12,9 @@ namespace AQHG.IB.Trade.Application.DTOs.Trade
  
         public List<SplitTrade> SplitTrades { get; set; }
 
-//        public PostTradeShippingAddressDTO TradeShippingAddress { get; set; }
+        public PostTradeShippingAddressDTO TradeShippingAddress { get; set; }
 
-        public PostTradeContactDTO TradeContact { get; set; }
+//        public PostTradeContactDTO TradeContact { get; set; }
     }
 
     public class SplitTrade

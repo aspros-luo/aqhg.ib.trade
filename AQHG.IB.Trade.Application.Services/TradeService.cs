@@ -200,7 +200,7 @@ namespace AQHG.IB.Trade.Application.Services
             return SubmitResult.Fail("交易数据不存在");
         }
 
-        public async Task<SubmitResult> AddTradeAddress(long tradeId, string receiverName, string state, string city, string district,
+        public async Task<SubmitResult> AddTradeAddress(long addressId, long tradeId, string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId)
         {
             var sellerId = await _workContext.GetUserId();
@@ -209,7 +209,7 @@ namespace AQHG.IB.Trade.Application.Services
                     .Include(t => t.ShippingAddress)
                     .FirstOrDefaultAsync();
             if (trade == null) return SubmitResult.Fail("订单数据不存在");
-            trade.AddAddress(receiverName, state, city, district, address, zip, mobile, phone, identityId);
+            trade.AddAddress(addressId,receiverName, state, city, district, address, zip, mobile, phone, identityId);
             await _unitOfWork.RegisterDirty(trade);
             if (await _unitOfWork.CommitAsync()) return SubmitResult.Success();
             return SubmitResult.Fail("添加地址失败，请稍后再试");
@@ -434,6 +434,18 @@ namespace AQHG.IB.Trade.Application.Services
             statisticsDto.TodayCount = await query.Where(x => x.Status != TradeStatus.TradeColsedByUser && x.GmtCreated >= startDateTime && x.GmtCreated <= endDateTime).CountAsync();
             statisticsDto.TodayPayment = await query.Where(x => x.Status != TradeStatus.TradeColsedByUser && x.GmtCreated >= startDateTime && x.GmtCreated <= endDateTime).SumAsync(x => x.Payment);
             return statisticsDto;
+        }
+
+        public async Task<List<TradeSellerDTO>> GetSameAddressTrades(long tradeId)
+        {
+            var sellerId = await _workContext.GetUserId();
+            var addressId = await _tradeRepository.GetBySeller(sellerId, tradeId).Include(x => x.ShippingAddress).Include(x => x.Contact).Select(x=>x.ShippingAddress.AddressId).FirstOrDefaultAsync();
+            var trades =
+                await _tradeRepository.GetBySeller(sellerId, TradeTabCode.wait_consign)
+                    .Include(x => x.Orders)
+                    .Include(x => x.ShippingAddress.AddressId == addressId)
+                    .ToListAsync();
+            return Mapper.Map<List<TradeSellerDTO>>(trades);
         }
 
         #endregion

@@ -2,6 +2,7 @@
 {
     public class PostTradeShippingAddressDTO
     {
+        public long AddressId { get; set; }
         public long TradeId { get; set; }
         public string ReceiverName { get; set; }
 

@@ -32,7 +32,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         { }
 
         public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel,
-            List<Order> orders, TradeContact contact,
+            List<Order> orders, TradeShippingAddress address,
             long shopId, string shopName, string globalId, int storeId, bool ownDelivery,
             string memo = "")
         {
@@ -68,7 +68,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             IsCrossBondedDeclare = TradeModel != TradeModel.General;
             Status = TradeStatus.WaitBuyerPay;
             Orders = orders;
-            Contact = contact;
+            ShippingAddress = address;
         }
 
         #region Properties
@@ -724,10 +724,10 @@ namespace AQHG.IB.Trade.Domain.Trade
             }
         }
 
-        public void AddAddress(string receiverName, string state, string city, string district,
+        public void AddAddress(long addressId, string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId)
         {
-            ShippingAddress = new TradeShippingAddress(receiverName, state, city, district, address, zip, mobile, phone,
+            ShippingAddress = new TradeShippingAddress(addressId, receiverName, state, city, district, address, zip, mobile, phone,
                 identityId);
             GmtModified = DateTime.Now;
         }

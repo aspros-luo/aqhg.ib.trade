@@ -10,9 +10,10 @@ namespace AQHG.IB.Trade.Domain
         public TradeShippingAddress()
         { }
 
-        public TradeShippingAddress(string receiverName, string state, string city, string district,
+        public TradeShippingAddress(long addressId, string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId)
         {
+            AddressId = addressId;
             this.ReceiverName = receiverName;
             this.State = state;
             this.City = city;
@@ -26,6 +27,8 @@ namespace AQHG.IB.Trade.Domain
 
         #region Properties
         public long Id { get; protected set; }
+
+        public long AddressId { get; set; }
 
         /// <summary>
         /// 

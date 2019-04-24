@@ -132,10 +132,10 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     //                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
                     //                    }
                     //                }
-                    //                var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
-                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
+                                    var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
+//                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
                     var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
-                        orders, contact,
+                        orders, shippingAddress,
                         splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
                         0, createTrade.OwnDelivery, splitTrade.Memo);
                     trades.Add(trade);

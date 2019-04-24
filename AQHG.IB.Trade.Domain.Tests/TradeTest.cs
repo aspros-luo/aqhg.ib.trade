@@ -34,8 +34,9 @@ namespace AQHG.IB.Trade.Domain.Tests
                                   "pro", 0,0, 0, 0);
             orders.Add(order);
             var contact = new TradeContact("a","18658130326");
+            var address= new TradeShippingAddress();
             var trade = new Trade.Trade(1, buyerId, "", TradeModel.General, 
-                                 orders, contact,
+                                 orders, address,
                                 2, "aa", "",
                                  0,false,"");
             await _unitOfWork.RegisterNew(trade);

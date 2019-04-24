@@ -29,7 +29,7 @@ namespace AQHG.IB.Trade.Application.Interfaces
 
         Task<SubmitResult> ConfirmDelivery(long tradeId, string orderIds, bool isPartCosign, string shipingNo, string logisticsCompany, ShippingType shippingType);
 
-        Task<SubmitResult> AddTradeAddress(long tradeId, string receiverName, string state, string city, string district,
+        Task<SubmitResult> AddTradeAddress(long addressId, long tradeId, string receiverName, string state, string city, string district,
             string address, string zip, string mobile, string phone, string identityId);
 
         Task<SubmitResult> ConfirmGoods(long tradeId);
@@ -58,6 +58,8 @@ namespace AQHG.IB.Trade.Application.Interfaces
         Task<PayTradeDTO> GetPayTrade(string tradeIds);
         Task<SubmitResult> AddOrUpdateRemark(long tradeId, string text);
         Task<TradeStatisticsDTO> GetStatistics();
+
+        Task<List<TradeSellerDTO>> GetSameAddressTrades(long tradeId);
 
         #endregion
 

@@ -114,7 +114,7 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         [CustomSwaggerResponse()]
         public async Task<IActionResult> AddTradeAddress([FromBody]PostTradeShippingAddressDTO data)
         {
-            var result = await _tradeService.AddTradeAddress(data.TradeId, data.ReceiverName, data.State, data.City, data.District, data.Address, data.Zip, data.Mobile, data.Mobile, data.IdentityId);
+            var result = await _tradeService.AddTradeAddress(data.AddressId,data.TradeId, data.ReceiverName, data.State, data.City, data.District, data.Address, data.Zip, data.Mobile, data.Mobile, data.IdentityId);
             return result.IsSuccess ? Success() : Fail(result.Message);
         }
 
@@ -182,6 +182,15 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         }
 
         #endregion
+
+        [Authorize]
+        [Route("trade.page.sameaddress.trade.list")]
+        [HttpGet]
+        public async Task<IActionResult> GetSameAddressTrades(long tradeId)
+        {
+            var trades = await _tradeService.GetSameAddressTrades(tradeId);
+            return Ok(new {  trades = trades });
+        }
 
         [Authorize]
         [Route("trade.page.list.get")]
