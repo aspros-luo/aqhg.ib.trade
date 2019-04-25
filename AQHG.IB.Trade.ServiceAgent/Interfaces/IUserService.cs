@@ -4,6 +4,6 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
     public interface IUserService
     {
-//        Task<UserSimpleDTO> GetUser(long userId);
+        Task<string> GetUserMachCode(long sellerId);
     }
 }

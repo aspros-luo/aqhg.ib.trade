@@ -37,6 +37,7 @@ namespace AQHG.IB.Trade.Application.Services
         private readonly ILogisticsService _logisticsService;
         private readonly IPurchaseCartRepository _purchaseCartRepository;
         private readonly IPurchaseRepository _purchaseRepository;
+        private readonly IUserService _userService;
         public TradeService(IUnitOfWork unitOfWork,
             ITradeRepository tradeRepository,
             ICommodityService commodityService,
@@ -47,7 +48,7 @@ namespace AQHG.IB.Trade.Application.Services
             IWorkContext workContext,
             ILogisticsService logisticsService,
             IPurchaseCartRepository purchaseCartRepository,
-            IPurchaseRepository purchaseRepository)
+            IPurchaseRepository purchaseRepository, IUserService userService)
         {
             _unitOfWork = unitOfWork;
             _commodityService = commodityService;
@@ -59,6 +60,7 @@ namespace AQHG.IB.Trade.Application.Services
             _logisticsService = logisticsService;
             _purchaseCartRepository = purchaseCartRepository;
             _purchaseRepository = purchaseRepository;
+            _userService = userService;
             _busClient = busClient;
         }
 
@@ -209,7 +211,7 @@ namespace AQHG.IB.Trade.Application.Services
                     .Include(t => t.ShippingAddress)
                     .FirstOrDefaultAsync();
             if (trade == null) return SubmitResult.Fail("订单数据不存在");
-            trade.AddAddress(addressId,receiverName, state, city, district, address, zip, mobile, phone, identityId);
+            trade.AddAddress(addressId, receiverName, state, city, district, address, zip, mobile, phone, identityId);
             await _unitOfWork.RegisterDirty(trade);
             if (await _unitOfWork.CommitAsync()) return SubmitResult.Success();
             return SubmitResult.Fail("添加地址失败，请稍后再试");
@@ -413,6 +415,21 @@ namespace AQHG.IB.Trade.Application.Services
             return tradeDTO;
         }
 
+        public async Task<SubmitResult> AddOrUpdateRemark(long tradeId, string remark)
+        {
+            //todo 商家接入后使用
+            //		    var seller = await _workContext.GetUserId();
+            //         var trade = await _tradeRepository.GetBySeller(seller, tradeId).FirstOrDefaultAsync();
+            var trade = await _tradeRepository.Get(tradeId).FirstOrDefaultAsync();
+            if (trade == null)
+            {
+                return SubmitResult.Fail("交易不存在！");
+            }
+            trade.ModifySellerMemo(remark);
+            await _unitOfWork.RegisterDirty(trade);
+            return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("修改商家备注失败!");
+        }
+
         public async Task<TradeStatisticsDTO> GetStatistics()
         {
             var statisticsDto = new TradeStatisticsDTO();
@@ -442,7 +459,7 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<List<TradeSellerDTO>> GetSameAddressTrades(long tradeId)
         {
             var sellerId = await _workContext.GetUserId();
-            var addressId = await _tradeRepository.GetBySeller(sellerId, tradeId).Include(x => x.ShippingAddress).Include(x => x.Contact).Select(x=>x.ShippingAddress.AddressId).FirstOrDefaultAsync();
+            var addressId = await _tradeRepository.GetBySeller(sellerId, tradeId).Include(x => x.ShippingAddress).Include(x => x.Contact).Select(x => x.ShippingAddress.AddressId).FirstOrDefaultAsync();
             var trades =
                 await _tradeRepository.GetBySeller(sellerId, TradeTabCode.wait_consign)
                     .Include(x => x.Orders)
@@ -478,7 +495,7 @@ namespace AQHG.IB.Trade.Application.Services
                 {
                     foreach (var sku in data.Skus)
                     {
-                        var purchaseCarts = await 
+                        var purchaseCarts = await
                             _purchaseCartRepository.GetBySellerAndSkuId(sellerId, sku.SkuId).FirstOrDefaultAsync();
                         if (purchaseCarts.Num == sku.Num)
                         {
@@ -491,7 +508,7 @@ namespace AQHG.IB.Trade.Application.Services
                         }
                     }
                     await _unitOfWork.CommitAsync();
-                  
+
                     return SubmitResult.Success();
                 }
                 return SubmitResult.Fail("创建采购单失败");
@@ -580,22 +597,18 @@ namespace AQHG.IB.Trade.Application.Services
             return trades.Sum(trade => trade.Payment);
         }
 
-        public async Task<SubmitResult> AddOrUpdateRemark(long tradeId, string remark)
+        public async Task<TradeMachDTO> GetTradeMachInfo(long tradeId, decimal amount)
         {
-            //todo 商家接入后使用
-            //		    var seller = await _workContext.GetUserId();
-            //         var trade = await _tradeRepository.GetBySeller(seller, tradeId).FirstOrDefaultAsync();
             var trade = await _tradeRepository.Get(tradeId).FirstOrDefaultAsync();
-            if (trade == null)
-            {
-                return SubmitResult.Fail("交易不存在！");
-            }
-            trade.ModifySellerMemo(remark);
-            await _unitOfWork.RegisterDirty(trade);
-            return await _unitOfWork.CommitAsync() ? SubmitResult.Success() : SubmitResult.Fail("修改商家备注失败!");
+            var validAmount = amount.Equals(trade.Payment);
+            const string msg = "";
+            if (!validAmount)return new TradeMachDTO() { ValidAmount = false, Mach = "", CredentialCode = "", Msg = "订单金额不一致" };
+            var machInfo = await _userService.GetUserMachCode(trade.SellerId);
+            if (string.IsNullOrEmpty(machInfo))return new TradeMachDTO { ValidAmount = true, Mach = "", CredentialCode = "", Msg = "商户号为空" };
+            var machCode = machInfo.Split(',')[0];
+            var credentialCode = machInfo.Split(',')[1];
+            return new TradeMachDTO { ValidAmount = true, Mach = machCode, CredentialCode = credentialCode, Msg = msg };
         }
-
-
 
         //        public async Task<List<TradePayInfoDTO>> GetTradePayInfo(string tradeIds)
         //        {

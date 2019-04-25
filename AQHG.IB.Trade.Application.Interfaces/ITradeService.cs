@@ -92,6 +92,8 @@ namespace AQHG.IB.Trade.Application.Interfaces
         Task<bool> ValidAmount(string tradeIds, decimal amount);
         Task<decimal> GetAmount(string tradeIds);
 
+        Task<TradeMachDTO> GetTradeMachInfo(long tradeId, decimal amount);
+
         #endregion
     }
 }

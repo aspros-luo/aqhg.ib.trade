@@ -1,4 +1,5 @@
-﻿using AQHG.Infrastructure.Flurl.Http;
+﻿using System.Threading.Tasks;
+using AQHG.Infrastructure.Flurl.Http;
 
 namespace AQHG.IB.Trade.ServiceAgent
 {
@@ -12,10 +13,10 @@ namespace AQHG.IB.Trade.ServiceAgent
             _flurlClient = new FlurlClient();
         }
 
-//        public async Task<UserSimpleDTO> GetUser(long userId)
-//        {
-//            return await $"{_serverUrl}/user.inside.simple.get?userId={userId}".WithClient(_flurlClient).GetJsonAsync<UserSimpleDTO>();
-//        }
-    
+        public async Task<string> GetUserMachCode(long sellerId)
+        {
+            return await $"{_serverUrl}/user.inside.seller.mach.get?sellerId={sellerId}".WithClient(_flurlClient).GetJsonAsync<string>();
+        }
+
     }
 }

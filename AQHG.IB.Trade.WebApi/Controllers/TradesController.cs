@@ -363,6 +363,12 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return result;
         }
 
+        [HttpGet("trade.inside.mach.get")]
+        public async Task<TradeMachDTO> GetTradeMach(long tradeId, decimal amount)
+        {
+            return await _tradeService.GetTradeMachInfo(tradeId, amount);
+        }
+
         #endregion
     }
 }
