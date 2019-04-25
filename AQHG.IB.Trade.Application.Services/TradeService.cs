@@ -328,9 +328,12 @@ namespace AQHG.IB.Trade.Application.Services
             //            }
             var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x => x.Contact).FirstOrDefaultAsync();
             var dto = Mapper.Map<TradeDetailDTO>(trade);
-            dto.IsBought = userId == dto.BuyerId;
-            var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
-            dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
+            if (dto != null)
+            {
+                dto.IsBought = userId == dto.BuyerId;
+                var isRefunding = trade.Orders.Any(o => o.RefundStatus == OrderRefundStatus.Refunding);
+                dto.TradeOperate = _tradeOperateService.GetTradeOperate(dto.TradeStatus, userId, userType, dto.BuyerId, isRefunding, trade.OwnDelivery, dto.TradeId);
+            }
             return dto;
         }
 

@@ -14,6 +14,7 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             //属性
             builder.HasKey(p => p.Id); builder.Property(p => p.Id).IsRequired().HasColumnName("id");
             builder.Property(p => p.TradeId).HasColumnName("trade_id");
+            builder.Property(p => p.AddressId).HasColumnName("address_id");
             builder.Property(p => p.ReceiverName).HasMaxLength(150).HasColumnName("receiver_name");
             builder.Property(p => p.RegionId).HasColumnName("region_id");
             builder.Property(p => p.Country).HasMaxLength(150);
