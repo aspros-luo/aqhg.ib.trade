@@ -459,11 +459,13 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<List<TradeSellerDTO>> GetSameAddressTrades(long tradeId)
         {
             var sellerId = await _workContext.GetUserId();
-            var addressId = await _tradeRepository.GetBySeller(sellerId, tradeId).Include(x => x.ShippingAddress).Include(x => x.Contact).Select(x => x.ShippingAddress.AddressId).FirstOrDefaultAsync();
+            var trade = await _tradeRepository.GetBySeller(sellerId, tradeId).Include(x => x.ShippingAddress).FirstOrDefaultAsync();
+            var addressId = trade.ShippingAddress.AddressId;
             var trades =
                 await _tradeRepository.GetBySeller(sellerId, TradeTabCode.wait_consign)
                     .Include(x => x.Orders)
-                    .Include(x => x.ShippingAddress.AddressId == addressId)
+                    .Include(x => x.ShippingAddress)
+                    .Where(x=>x.ShippingAddress.AddressId==addressId)
                     .ToListAsync();
             return Mapper.Map<List<TradeSellerDTO>>(trades);
         }
