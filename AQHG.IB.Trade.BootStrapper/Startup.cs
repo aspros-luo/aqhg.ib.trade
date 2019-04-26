@@ -129,6 +129,7 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<Domain.Order, OrderSellerDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
+                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDetailSellerDTO>()
