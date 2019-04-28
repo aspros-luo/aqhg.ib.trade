@@ -5,7 +5,11 @@ namespace AQHG.IB.Trade.Application.DTOs
 {
     public class OrderSellerDTO
     {
+        public long OrderId { get; set; }
+
         public long ItemId { get; set; }
+
+        public string OutSkuId { get; set; }
 
         public long SkuId { get; set; }
 
