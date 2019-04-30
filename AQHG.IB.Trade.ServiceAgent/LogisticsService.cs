@@ -7,7 +7,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
     public class LogisticsService : ILogisticsService
     {
-        private readonly string _serverUrl = "http://127.0.0.1:9999/logistics/v1";
+        private readonly string _serverUrl = "http://127.0.0.1:19999/logistics/v1";
         private static readonly IFlurlClient _flurlClient;
 
         static LogisticsService()

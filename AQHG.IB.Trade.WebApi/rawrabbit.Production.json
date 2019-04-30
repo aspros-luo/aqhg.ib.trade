@@ -1,7 +1,7 @@
 ﻿{
-  "Username": "aqsea", //guest 只能在本地登录
-  "Password": "aqsea3491",
-  "VirtualHost": "/",
+  "Username": "ibuybuy", //guest 只能在本地登录
+  "Password": "ibuybuy3491",
+  "VirtualHost": "ibuybuy",
   "Port": 5672,
   "Hostnames": [ "10.24.29.76" ],
   "RequestTimeout": "00:00:10",

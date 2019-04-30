@@ -70,7 +70,7 @@ namespace AQHG.IB.Trade.WebApi
                 throw new Exception("can't get server ip address.");
             }
 
-            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(), ConsulNameResolution.HttpApi, IPAddress.Parse(ipAddress), 24532);
+            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")), ConsulNameResolution.HttpApi, IPAddress.Parse(ipAddress), 24532);
             Program.ServiceRegistry.AddHttpHealthCheck("health", 10)
                 .AddApiUrl(serviceName)
                 .WithDeregisterIfCriticalAfterMinutes(30)
