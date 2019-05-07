@@ -15,14 +15,14 @@ namespace AQHG.IB.Trade.WebApi
         public const string TradeServiceName = "trade";
         public const string RefundServiceName = "refund";
         public const string Version = "v1";
-        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry();
+        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")));
         public static IServiceRegistry ServiceRegistry;
 
         public static void Main(string[] args)
         {
             ServiceRegister(TradeServiceName);
             ServiceRegister(RefundServiceName);
-//            InitConfiguration();
+            InitConfiguration();
 
             var host = new WebHostBuilder()
                 .UseKestrel()
@@ -46,16 +46,7 @@ namespace AQHG.IB.Trade.WebApi
         /// </summary>
         public static void InitConfiguration()
         {
-//            IConfigurationRegistry configurationRegistry = Program.ConfigurationRegistry;
-//            ConsulConfig consulConfig = new ConsulConfig()
-//            {
-//                Setting = "consul"
-//            };
-//
-//            configurationRegistry.SetKeyJsonAsync($"{TradeServiceName}/ConsulConfig", consulConfig).Wait();
-//            configurationRegistry.AddUpdatingPathAsync($"{Program.TradeServiceName}").Wait();
-
-            ConfigurationRegistry.AddUpdatingPathAsync("user").Wait();
+            ConfigurationRegistry.AddUpdatingPathAsync("Basic").Wait();
         }
 
         /// <summary>

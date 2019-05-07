@@ -260,6 +260,11 @@ namespace AQHG.IB.Trade.Application.Services
                     await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity(InventoryAction.Reduce));
                     //创建商家采购清单
                     await trade.CreatePurcharesCart();
+                    //增加商品销售量
+                    trade.Orders.ForEach(async o =>
+                    {
+                        await _commodityService.UpdateSoldQuantity(o.ItemId, o.Num);
+                    });
                     await _unitOfWork.RegisterDirty(trade);
                 }
                 if (await _unitOfWork.CommitAsync())

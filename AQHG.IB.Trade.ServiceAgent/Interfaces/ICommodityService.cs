@@ -13,5 +13,7 @@ namespace AQHG.IB.Trade.ServiceAgent
         Task<List<ItemDTO>> GetBySkuIds(List<long> skuIds, long userId = 0, bool hasCommission = false);
 
         Task<SubmitResult> UpdateInventory(ItemInventoryUpdateWithOrderModel data);
+
+        Task<SubmitResult> UpdateSoldQuantity(long itemId, int num);
     }
 }

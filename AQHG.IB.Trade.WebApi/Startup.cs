@@ -126,7 +126,7 @@ namespace AQHG.IB.Trade.WebApi
             services.AddDistributedRedisCache(options =>
             {
                 options.InstanceName = "";
-                options.Configuration = Configuration["data:RedisServer"];
+                options.Configuration = Configuration["BasicSetting:RedisServer"];
             });
 
             services.AddSwaggerGen(options =>
@@ -160,7 +160,7 @@ namespace AQHG.IB.Trade.WebApi
 
             app.UseIdentityServerAuthentication(new IdentityServerAuthenticationOptions
             {
-                Authority = Configuration["data:IssuerUri"],
+                Authority = Configuration["BasicSetting:IssuerUri"],
                 ApiName = "trade_refund",
                 RequireHttpsMetadata = false
             });

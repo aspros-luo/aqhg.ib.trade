@@ -41,6 +41,11 @@ namespace AQHG.IB.Trade.ServiceAgent
             return result;
         }
 
+        public async Task<SubmitResult> UpdateSoldQuantity(long itemId, int num)
+        {
+            return await $"{_serverUrl}/item.inside.sold.update?itemId={itemId}&num={num}".WithClient(_flurlClient).GetJsonAsync<SubmitResult>();
+        }
+
 //        public async Task<List<SkuWithOrderDTO>> GetInventoryBySkuIds(List<long> skuIds)
 //        {
 //            return await $"{_serverUrl}/item.inside.sku.inventory.get?skuIds={string.Join(",", skuIds)}".WithClient(_flurlClient).GetJsonAsync<List<SkuWithOrderDTO>>();
