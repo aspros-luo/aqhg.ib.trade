@@ -56,7 +56,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                 throw new Exception("can't get server ip address.");
             }
 
-            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")), ConsulNameResolution.EbayFabio, IPAddress.Parse(ipAddress));
+            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(), ConsulNameResolution.EbayFabio, IPAddress.Parse(ipAddress));
             Program.ServiceRegistry.AddHttpHealthCheck("health", 30)
                 .AddApiUrl(ServiceName)
                 .WithDeregisterIfCriticalAfterMinutes(30)

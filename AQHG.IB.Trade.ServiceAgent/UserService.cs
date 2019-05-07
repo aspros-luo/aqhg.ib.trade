@@ -5,7 +5,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
     public class UserService : IUserService
     {
-        private readonly string _serverUrl = "http://127.0.0.1:19999/user/v1";
+        private readonly string _serverUrl = "http://127.0.0.1:9999/user/v1";
 //        private readonly string _serverUrl = "http://119.3.55.95:40776/user/v1";
         private static readonly IFlurlClient _flurlClient;
 
