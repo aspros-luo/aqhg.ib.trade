@@ -44,7 +44,7 @@ namespace AQHG.IB.Trade.Application.Services
                 var refund = await _applyRefundService.Apply(refundDTO);
                 await _unitOfWork.RegisterNew(refund);
                 if (!await _unitOfWork.CommitAsync()) return SubmitResult.Fail("申请退款失败");
-                await _applyRefundService.Applyed(refund.RefundId, refund.TradeId, refund.OrderId, refund.RefundFee,refund.Num,OrderRefundStatus.Refunding);
+                await _applyRefundService.Applyed(refund.RefundId, refund.TradeId, refund.OrderId, refund.RefundFee, refund.Num, OrderRefundStatus.Refunding);
                 return SubmitResult.Success(refund.Id);
             }
             catch (Exception e)
@@ -173,30 +173,27 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<PagingResult<RefundDTO>> GetRefunds(int pageIndex, int pageSize)
         {
             var pagingParams = new PagingParams(pageIndex, pageSize);
-            var query = _refundRepository.GetByBuyer(await _workContext.GetUserId());
-       
-                query = _refundRepository.GetByDistributor(await _workContext.GetUserId());
-            
+            var query = _refundRepository.GetBySeller(await _workContext.GetUserId());
             var refunds = await query.Include(x => x.Messages).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
             var totalCount = await query.CountAsync();
             var userId = await _workContext.GetUserId();
             var refundDTOs = Mapper.Map<List<RefundDTO>>(refunds);
-           
-                refundDTOs.ForEach(x => x.IsBought = userId == x.BuyerId);
-           
+
+            refundDTOs.ForEach(x => x.IsBought = userId == x.BuyerId);
+
             return new PagingResult<RefundDTO>(refundDTOs, totalCount, pagingParams.PageSize);
         }
 
         public async Task<RefundDeatilDTO> GetRefundDetail(long refundId)
         {
             var query = _refundRepository.GetByBuyer(await _workContext.GetUserId(), refundId);
-          
-                query = _refundRepository.GetByDistributor(await _workContext.GetUserId(), refundId);
-            
+
+            query = _refundRepository.GetByDistributor(await _workContext.GetUserId(), refundId);
+
 
             var refund = await query.Include(x => x.Messages).FirstOrDefaultAsync();
             var refundDTO = Mapper.Map<RefundDeatilDTO>(refund);
-            if (refundDTO != null )
+            if (refundDTO != null)
             {
                 refundDTO.IsBought = await _workContext.GetUserId() == refundDTO.BuyerId;
             }
@@ -210,7 +207,6 @@ namespace AQHG.IB.Trade.Application.Services
             var query = _refundRepository.GetBySeller(await _workContext.GetUserId(), title, refundId, refundType, refundStatus, startCreateTime, endCreateTime);
             var refunds = await query.Include(x => x.Messages).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
             var totalCount = await query.CountAsync();
-
             var refundDTOs = Mapper.Map<List<RefundSellerDTO>>(refunds);
             return new PagingResult<RefundSellerDTO>(refundDTOs, totalCount, pagingParams.PageSize);
         }
@@ -224,8 +220,8 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<int> GetStatistics()
         {
             var userId = await _workContext.GetUserId();
-          
-                return await _refundRepository.GetAll().Where(x => x.BuyerId == userId || x.DistributorId == userId).CountAsync();
+
+            return await _refundRepository.GetAll().Where(x => x.BuyerId == userId || x.DistributorId == userId).CountAsync();
         }
     }
 }

@@ -16,7 +16,7 @@ using AQHG.IB.Trade.Application.DTOs.Refund;
 
 namespace AQHG.IB.Trade.WebApi.Controllers
 {
-    [Authorize(Roles = "buyer,distributor,manager")]
+    [Authorize]
     [Route(Program.RefundServiceName + "/" + Program.Version)]
     public class RefundsController : WebApiController
     {
