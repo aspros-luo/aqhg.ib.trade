@@ -133,6 +133,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDetailSellerDTO>()
+                    .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderId.ToString()))
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     ;
@@ -155,6 +156,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     ;
 
                 cfg.CreateMap<Domain.Order, OrderDTO>()
+                    .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderId.ToString()))
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
                     .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))
 
@@ -162,9 +164,11 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<Domain.Order, OrderDetailDTO>()
                     .ForMember(dest => dest.RefundStatus, opt => opt.MapFrom(src => src.RefundStatus.GetKeyValue()))
+                    .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderId.ToString()))
                     .AfterMap((src, dest) => dest.OrderOperate = src.GetOrderOperate());
 
                 cfg.CreateMap<Domain.Order, OrderSimpleDTO>()
+                    .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderId.ToString()))
                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                     ;
 
@@ -188,6 +192,7 @@ namespace AQHG.IB.Trade.BootStrapper
                     ;
 
                 cfg.CreateMap<Domain.Order, TradeOrdersDTO>()
+                    .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderId.ToString()))
                    .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.GetKeyValue()))
                  ;
 

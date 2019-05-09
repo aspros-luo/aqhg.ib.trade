@@ -2,7 +2,7 @@
 {
     public class TradeOrdersDTO
     {
-        public long OrderId { get; set; }
+        public string OrderId { get; set; }
         public long SellerId { get; set; }
         public long ItemId { get; set; }
         public long SkuId { get; set; }
