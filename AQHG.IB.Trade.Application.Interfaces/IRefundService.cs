@@ -33,6 +33,8 @@ namespace AQHG.IB.Trade.Application.Interfaces
 
         Task<PagingResult<RefundDTO>> GetRefunds(int pageIndex, int pageSize);
 
+        Task<PagingResult<RefundDTO>> GetSellerRefunds(int pageIndex, int pageSize);
+
         Task<RefundDeatilDTO> GetRefundDetail(long refundId);
 
         Task<PagingResult<RefundSellerDTO>> GetRefundsWithSeller(string title, long refundId, RefundType? refundType, RefundStatus? refundStatus, DateTime startCreateTime, DateTime endCreateTime, int pageIndex, int pageSize);

@@ -170,7 +170,23 @@ namespace AQHG.IB.Trade.Application.Services
             return null;
         }
 
+
+
         public async Task<PagingResult<RefundDTO>> GetRefunds(int pageIndex, int pageSize)
+        {
+            var pagingParams = new PagingParams(pageIndex, pageSize);
+            var query = _refundRepository.GetByBuyer(await _workContext.GetUserId());
+            var refunds = await query.Include(x => x.Messages).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
+            var totalCount = await query.CountAsync();
+            var userId = await _workContext.GetUserId();
+            var refundDTOs = Mapper.Map<List<RefundDTO>>(refunds);
+
+            refundDTOs.ForEach(x => x.IsBought = userId == x.BuyerId);
+
+            return new PagingResult<RefundDTO>(refundDTOs, totalCount, pagingParams.PageSize);
+        }
+
+       public  async Task<PagingResult<RefundDTO>> GetSellerRefunds(int pageIndex, int pageSize)
         {
             var pagingParams = new PagingParams(pageIndex, pageSize);
             var query = _refundRepository.GetBySeller(await _workContext.GetUserId());

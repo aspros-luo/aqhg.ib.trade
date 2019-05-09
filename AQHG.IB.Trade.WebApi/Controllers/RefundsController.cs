@@ -132,12 +132,32 @@ namespace AQHG.IB.Trade.WebApi.Controllers
             return Ok(new { refund = refund });
         }
 
+        /// <summary>
+        /// 买家申请退款列表
+        /// </summary>
+        /// <param name="pageNo"></param>
+        /// <param name="pageSize"></param>
+        /// <returns></returns>
         [Route("refund.page.apply.list.get")]
         [HttpGet]
         [CustomSwaggerResponse("refunds", typeof(RefundDTO), IsPage = true)]
         public async Task<IActionResult> GetRefunds(int pageNo, int pageSize)
         {
             var result = await _refundService.GetRefunds(pageNo, pageSize);
+            return Ok(new { page_no = pageNo, page_size = pageSize, total_count = result.TotalCount, total_page = result.TotalPage, refunds = result.Data });
+        }
+        /// <summary>
+        /// 商家退款申请列表
+        /// </summary>
+        /// <param name="pageNo"></param>
+        /// <param name="pageSize"></param>
+        /// <returns></returns>
+        [Route("refund.page.apply.seller.list")]
+        [HttpGet]
+        [CustomSwaggerResponse("refunds", typeof(RefundDTO), IsPage = true)]
+        public async Task<IActionResult> GetSellerRefunds(int pageNo, int pageSize)
+        {
+            var result = await _refundService.GetSellerRefunds(pageNo, pageSize);
             return Ok(new { page_no = pageNo, page_size = pageSize, total_count = result.TotalCount, total_page = result.TotalPage, refunds = result.Data });
         }
 
