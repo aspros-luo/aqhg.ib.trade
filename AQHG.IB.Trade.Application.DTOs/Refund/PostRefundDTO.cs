@@ -14,7 +14,7 @@ namespace AQHG.IB.Trade.Application.DTOs
 
         public long OrderId { get; set; }
 
-        public string RefundType { get; set; }
+        public RefundType RefundType { get; set; }
 
         public string Reason { get; set; }
 

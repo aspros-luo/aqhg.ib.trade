@@ -40,7 +40,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 throw new ArgumentException("未获取到订单信息");
             }
             var refund = new Refund(refundDTO.TradeId, refundDTO.OrderId, trade.OuterTradeId, trade.PayNo, order.SellerId,
-                order.SellerNick, order.BuyerId, order.BuyerNick, order.Status, (RefundType)Enum.Parse(typeof(RefundType), refundDTO.RefundType.Replace("_", ""), true),
+                order.SellerNick, order.BuyerId, order.BuyerNick, order.Status,  refundDTO.RefundType,
                 refundDTO.Reason, refundDTO.Description, order.PicUrl, refundDTO.PicUrls, order.ItemId, order.SkuId, order.Title, order.PropertiesName,
                 order.Price, order.Num, refundDTO.Num, refundDTO.RefundFee, order.GmtCreated, order.TaxRate, order.TaxFee, trade.TradeModel, order.PostFee, order.Payment, order.TotalFee,
                0,0,0,0, 0);
