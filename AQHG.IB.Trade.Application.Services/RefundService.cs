@@ -186,10 +186,15 @@ namespace AQHG.IB.Trade.Application.Services
             return new PagingResult<RefundDTO>(refundDTOs, totalCount, pagingParams.PageSize);
         }
 
-       public  async Task<PagingResult<RefundDTO>> GetSellerRefunds(int pageIndex, int pageSize)
+       public  async Task<PagingResult<RefundDTO>> GetSellerRefunds(bool refunding, int pageIndex, int pageSize)
         {
             var pagingParams = new PagingParams(pageIndex, pageSize);
             var query = _refundRepository.GetBySeller(await _workContext.GetUserId());
+            if (refunding)
+            {
+                var refundedStatus = new List<RefundStatus>() { RefundStatus.Finished, RefundStatus.Closed };
+                query = query.Where(r => !refundedStatus.Contains(r.RefundStatus));
+            }
             var refunds = await query.Include(x => x.Messages).OrderByDescending(x => x.GmtCreated).Skip(pagingParams.Skip).Take(pagingParams.PageSize).ToListAsync();
             var totalCount = await query.CountAsync();
             var userId = await _workContext.GetUserId();
