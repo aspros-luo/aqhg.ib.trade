@@ -233,11 +233,26 @@ namespace AQHG.IB.Trade.Application.Services
             return Mapper.Map<RefundDetailSellerDTO>(refund);
         }
 
-        public async Task<int> GetStatistics()
+        public async Task<Tuple<int,int>> GetStatistics()
         {
             var userId = await _workContext.GetUserId();
+            var userType = await _workContext.Get<UserType>("role");
+            var query = _refundRepository.GetAll();
 
-            return await _refundRepository.GetAll().Where(x => x.BuyerId == userId || x.DistributorId == userId).CountAsync();
+            if (userType == UserType.Buyer)
+            {
+                query = query.Where(x => x.BuyerId == userId);
+            }
+            else if (userType == UserType.Seller)
+            {
+                query = query.Where(x => x.SellerId == userId);
+            }
+            var refundCount = await query.CountAsync();
+
+            var refundedStatus = new List<RefundStatus>(){RefundStatus.Finished,RefundStatus.Closed};
+
+            var refundingCount = await query.Where(r =>!refundedStatus.Contains(r.RefundStatus)).CountAsync();
+            return new Tuple<int, int>(refundCount, refundingCount);
         }
     }
 }

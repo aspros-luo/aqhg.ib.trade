@@ -28,7 +28,9 @@ namespace AQHG.IB.Trade.WebApi.Controllers
         public async Task<IActionResult> GetStatistics()
         {
             var statisticsDto = await _tradeService.GetStatistics();
-            statisticsDto.RefundCount = await _refundService.GetStatistics();
+            var refundTupleResult = await _refundService.GetStatistics();
+            statisticsDto.RefundCount = refundTupleResult.Item1;
+            statisticsDto.RefundingCount = refundTupleResult.Item2;
             return Ok(new { statistics = statisticsDto });
         }
     }

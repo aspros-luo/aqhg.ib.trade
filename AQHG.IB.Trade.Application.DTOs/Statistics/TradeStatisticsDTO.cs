@@ -20,5 +20,6 @@ namespace AQHG.IB.Trade.Application.DTOs
         public decimal TodayPayment { get; set; }
 
         public int RefundCount { get; set; }
+        public int RefundingCount { get; set; }
     }
 }

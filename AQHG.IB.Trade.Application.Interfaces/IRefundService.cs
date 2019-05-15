@@ -41,6 +41,6 @@ namespace AQHG.IB.Trade.Application.Interfaces
 
         Task<RefundDetailSellerDTO> GetRefundDetailWithSeller(long refundId);
 
-        Task<int> GetStatistics();
+        Task<Tuple<int,int>> GetStatistics();
     }
 }
