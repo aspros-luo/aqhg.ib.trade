@@ -150,14 +150,22 @@ namespace AQHG.IB.Trade.Application.Services
         public async Task<SubmitResult> Cancel(long tradeId)
         {
             var userId = await _workContext.GetUserId();
-            var trade = await _tradeRepository.GetByBuyer(userId, tradeId).Include(x => x.Orders).FirstOrDefaultAsync();
+            var trade = await _tradeRepository.GetByBuyer(userId, tradeId).Include(x => x.Orders).Include(x=>x.Promotions).FirstOrDefaultAsync();
             if (trade != null)
             {
                 try
                 {
                     trade.Cancel();
+                    //还原库存
                     var result = await _commodityService.UpdateInventory(trade.ReductionBanlanceAndQuantity());
                     if (!result.IsSuccess) return SubmitResult.Fail(result.Message);
+                    //还原优惠券
+                    if (trade.Promotions.Count > 0)
+                    {
+                        var unlockPromotons= trade.Promotions.Select(promotion => new UnlockPromotionDTO() {CouponId = promotion.PromotionId.ToString(), UserId = trade.BuyerId}).ToList();
+                        await _pormotionService.UnlockPromotion(unlockPromotons);
+                    }
+
                     await _unitOfWork.RegisterDirty(trade);
                     if (!await _unitOfWork.CommitAsync()) return SubmitResult.Fail(result.Message);
                     return SubmitResult.Success();
