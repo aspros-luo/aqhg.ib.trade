@@ -70,7 +70,7 @@ namespace AQHG.IB.Trade.BootStrapper
             services.AddTransient<IShopService, ShopService>();
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<ILogisticsService, LogisticsService>();
-            services.AddTransient<IPormotionService, PormotionService>();
+            services.AddTransient<IPromotionService, PromotionService>();
 
             services.AddTransient<ICartQuerySerivce, CartQuerySerivce>();
 

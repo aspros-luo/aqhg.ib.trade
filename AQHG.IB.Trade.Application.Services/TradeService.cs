@@ -17,9 +17,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.IB.DTOs.Trade;
+using AQHG.IB.Trade.Application.DTOs.Promotion;
 using AQHG.IB.Trade.Application.DTOs.Purchase;
 using AQHG.IB.Trade.Domain;
 using AQHG.IB.Trade.Domain.Purchase;
+using AQHG.IB.Trade.ServiceAgent.Interfaces;
 using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.Services
@@ -38,6 +40,8 @@ namespace AQHG.IB.Trade.Application.Services
         private readonly IPurchaseCartRepository _purchaseCartRepository;
         private readonly IPurchaseRepository _purchaseRepository;
         private readonly IUserService _userService;
+        private readonly IPromotionService _pormotionService;
+
         public TradeService(IUnitOfWork unitOfWork,
             ITradeRepository tradeRepository,
             ICommodityService commodityService,
@@ -48,7 +52,7 @@ namespace AQHG.IB.Trade.Application.Services
             IWorkContext workContext,
             ILogisticsService logisticsService,
             IPurchaseCartRepository purchaseCartRepository,
-            IPurchaseRepository purchaseRepository, IUserService userService)
+            IPurchaseRepository purchaseRepository, IUserService userService, IPromotionService pormotionService)
         {
             _unitOfWork = unitOfWork;
             _commodityService = commodityService;
@@ -61,6 +65,7 @@ namespace AQHG.IB.Trade.Application.Services
             _purchaseCartRepository = purchaseCartRepository;
             _purchaseRepository = purchaseRepository;
             _userService = userService;
+            _pormotionService = pormotionService;
             _busClient = busClient;
         }
 
@@ -252,7 +257,7 @@ namespace AQHG.IB.Trade.Application.Services
 
         public async Task<SubmitResult> PaySuccessed(List<long> tradeIds, AQHG.Domain.ValueObjects.PayType payType, string payNo, DateTime payTime, decimal totalAmount)
         {
-            var trades = await _tradeRepository.Get(tradeIds).Include(x => x.Orders).Include(x => x.ShippingAddress).ToListAsync();
+            var trades = await _tradeRepository.Get(tradeIds).Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x=>x.Promotions).ToListAsync();
             if (trades.Count > 0)
             {
                 foreach (var trade in trades)
@@ -267,6 +272,16 @@ namespace AQHG.IB.Trade.Application.Services
                     {
                         await _commodityService.UpdateSoldQuantity(o.ItemId, o.Num);
                     });
+                    if (trade.Promotions.Count > 0)
+                    {
+                        var confirmPromotins= trade.Promotions.Select(promotion => new ConfirmPromotionDTO
+                        {
+                            UserId = trade.BuyerId, ShopId = trade.ShopId, CouponId = promotion.PromotionId.ToString(), UsedTime = trade.GmtCreated, UsedValue = promotion.PromotionAmount, TradeNo = trade.TradeId, PayNo = trade.PayNo
+                        }).ToList();
+                        //确认优惠券使用
+                        await _pormotionService.ConfirmPromotions(confirmPromotins);
+                    }
+
                     await _unitOfWork.RegisterDirty(trade);
                 }
                 if (await _unitOfWork.CommitAsync())

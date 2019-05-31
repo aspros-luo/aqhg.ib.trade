@@ -25,12 +25,12 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         private readonly ITradeRepository _tradeRepository;
         private readonly IWorkContext _workContext;
         private readonly IUserService _userService;
-        private readonly IPormotionService _pormotionService;
+        private readonly IPromotionService _pormotionService;
         public CreateTradeService(
             ICommodityService commodityService,
             ITradeRepository tradeRepository,
             IWorkContext workContext,
-            IUserService userService, IPormotionService pormotionService)
+            IUserService userService, IPromotionService pormotionService)
         {
             _commodityService = commodityService;
             _tradeRepository = tradeRepository;

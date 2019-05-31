@@ -5,8 +5,10 @@ using AQHG.IB.Trade.Application.DTOs.Promotion;
 
 namespace AQHG.IB.Trade.ServiceAgent.Interfaces
 {
-    public interface IPormotionService
+    public interface IPromotionService
     {
         Task<List<PromotionDTO>> GetPromotions(List<PostPromotionDTO> promotions);
+
+        Task<bool> ConfirmPromotions(List<ConfirmPromotionDTO> confirmPromotions);
     }
 }
