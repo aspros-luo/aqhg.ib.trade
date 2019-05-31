@@ -38,6 +38,8 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.PayType).HasColumnName("pay_type");
             builder.Property(p => p.TotalFee).HasColumnName("total_fee");
             builder.Property(p => p.TaxFee).HasColumnName("tax_fee");
+            builder.Property(p => p.DiscountFee).HasColumnName("discount_fee");
+            builder.Property(p => p.PaidPromotionFee).HasColumnName("paid_coupon_fee");
             builder.Property(p => p.TaxPromotionFee).HasColumnName("tax_promotion_fee");
             builder.Property(p => p.PostFee).HasColumnName("post_fee");
             builder.Property(p => p.CreditCardFee).HasColumnName("credit_card_fee");

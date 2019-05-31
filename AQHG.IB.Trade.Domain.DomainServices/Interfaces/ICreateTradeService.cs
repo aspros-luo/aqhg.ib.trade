@@ -10,6 +10,6 @@ namespace AQHG.IB.Trade.Domain.DomainServices
     {
         Task<SubmitResult> SplitBuildTrade(List<BuildTrade> buildTrades);
 
-        Task<List<Trade.Trade>> CreateTrade(PostCreateTrade createTrade);
+        Task<SubmitResult> CreateTrade(PostCreateTrade createTrade);
     }
 }

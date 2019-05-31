@@ -1,6 +1,5 @@
-﻿using AQHG.IB.Trade.Application.DTOs.BuildTrade;
+﻿using AQHG.IB.Trade.Application.DTOs.Promotion;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Application.DTOs.Trade
 {
@@ -37,5 +36,7 @@ namespace AQHG.IB.Trade.Application.DTOs.Trade
         public long ShopId { get; set; }
         public string ShopName { get; set; }
         public List<PostItemTradeDTO> Items { get; set; }
+        public List<PostPromotionDTO> Promotions { get; set; }
     }
+
 }

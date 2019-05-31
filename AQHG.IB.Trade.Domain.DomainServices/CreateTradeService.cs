@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.IB.DTOs.Item;
+using AQHG.IB.Trade.ServiceAgent.Interfaces;
 using Newtonsoft.Json;
 
 namespace AQHG.IB.Trade.Domain.DomainServices
@@ -24,16 +25,18 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         private readonly ITradeRepository _tradeRepository;
         private readonly IWorkContext _workContext;
         private readonly IUserService _userService;
+        private readonly IPormotionService _pormotionService;
         public CreateTradeService(
             ICommodityService commodityService,
             ITradeRepository tradeRepository,
             IWorkContext workContext,
-            IUserService userService)
+            IUserService userService, IPormotionService pormotionService)
         {
             _commodityService = commodityService;
             _tradeRepository = tradeRepository;
             _workContext = workContext;
             _userService = userService;
+            _pormotionService = pormotionService;
         }
 
         /// <summary>
@@ -85,7 +88,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         /// </summary>
         /// <param name="createTrade"></param>
         /// <returns></returns>
-        public async Task<List<Trade.Trade>> CreateTrade(PostCreateTrade createTrade)
+        public async Task<SubmitResult> CreateTrade(PostCreateTrade createTrade)
         {
             try
             {
@@ -101,12 +104,18 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     }
                     var tradeId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds + new Random().Next(10, 99).ToString() + (await _workContext.GetUserId()).ToString());
 
-                    //                var userInfo = await _userService.GetUser(splitTrade.DistributorId);
-                    //                if (userInfo == null) throw new ArgumentException("店铺信息不存在");
-
+                    //优惠券信息
+                    var promotions = new List<Promotion.Promotion>();
+                    if (splitTrade.Promotions.Count > 0)
+                    {
+                        splitTrade.Promotions.ForEach(p => p.UserId = buyerId);
+                        var promotionDtos = await _pormotionService.GetPromotions(splitTrade.Promotions);
+                        if (promotionDtos.Any(p => !p.Success)) return SubmitResult.Fail("优惠券不可用");
+                        promotions = Mapper.Map<List<Promotion.Promotion>>(promotionDtos);
+                    }
 
                     var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
-                    if (items.Count <= 0) throw new ArgumentException("商品信息不存在");
+                    if (items.Count <= 0) return SubmitResult.Fail("商品信息不存在");
 
                     var orders = new List<Order>();
                     foreach (var item in items)
@@ -132,12 +141,13 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     //                        throw new ArgumentException("政策规定购买多件的总价不能超¥2000，请您分多次购买。");
                     //                    }
                     //                }
-                                    var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
-//                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);
+                    var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
+                    //                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);               
+
                     var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
                         orders, shippingAddress,
                         splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
-                        0, createTrade.OwnDelivery, splitTrade.Memo);
+                        0, createTrade.OwnDelivery, promotions, splitTrade.Memo);
                     trades.Add(trade);
                 }
 
@@ -181,7 +191,7 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                 //                    //                await _busClient.PublishAsync(new OperationLogModel { EntityId = "", CurrentUserId = buyerId, Memo = "预扣商品库存失败（创建交易时）", ErrorMsg = withholdQuantitySequenceErrorMsg });
                 //                    throw new ArgumentException("预扣商品库存失败");
                 //                }
-                return trades;
+                return SubmitResult.Success( trades);
 
             }
             catch (Exception e)

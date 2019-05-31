@@ -38,7 +38,7 @@ namespace AQHG.IB.Trade.Domain.Tests
             var trade = new Trade.Trade(1, buyerId, "", TradeModel.General, 
                                  orders, address,
                                 2, "aa", "",
-                                 0,false,"");
+                                 0,false,null,"");
             await _unitOfWork.RegisterNew(trade);
             Assert.True(await _unitOfWork.CommitAsync());
         }

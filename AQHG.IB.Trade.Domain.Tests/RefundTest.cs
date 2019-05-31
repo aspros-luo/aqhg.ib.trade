@@ -38,7 +38,7 @@ namespace AQHG.IB.Trade.Domain.Tests
                 TradeId = 1000001,
                 OrderId = 4,
                 Num = 1,
-                RefundType = "refund",
+                RefundType = RefundType.Refund,
                 Reason = "不想买了",
                 Description = "就是不想买了",
                 PicUrls = "",

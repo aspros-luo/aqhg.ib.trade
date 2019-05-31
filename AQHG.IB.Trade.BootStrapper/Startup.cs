@@ -14,6 +14,7 @@ using AQHG.IB.Trade.Domain.DomainEvents;
 using AQHG.IB.Trade.Domain.DomainServices;
 using AQHG.IB.Trade.Domain.EventHandlers;
 using AQHG.IB.Trade.Domain.Events;
+using AQHG.IB.Trade.Domain.Promotion;
 using AQHG.IB.Trade.Domain.Purchase;
 using AQHG.IB.Trade.Domain.Trade;
 using AQHG.IB.Trade.Infrastructure;
@@ -22,6 +23,7 @@ using AQHG.IB.Trade.Query.Sevices;
 using AQHG.IB.Trade.Repository;
 using AQHG.IB.Trade.Repository.Interfaces;
 using AQHG.IB.Trade.ServiceAgent;
+using AQHG.IB.Trade.ServiceAgent.Interfaces;
 using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Core;
 using AQHG.Infrastructure.Interfaces.Core;
@@ -68,6 +70,7 @@ namespace AQHG.IB.Trade.BootStrapper
             services.AddTransient<IShopService, ShopService>();
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<ILogisticsService, LogisticsService>();
+            services.AddTransient<IPormotionService, PormotionService>();
 
             services.AddTransient<ICartQuerySerivce, CartQuerySerivce>();
 
@@ -186,6 +189,16 @@ namespace AQHG.IB.Trade.BootStrapper
 
                 cfg.CreateMap<TradeShippingAddress, ShippingAddressSellerDTO>()
                     .AfterMap((src, dest) => dest.DetailAddress = src.GetDetailAddress());
+
+                cfg.CreateMap<PromotionDTO, Promotion>()
+                    .ForMember(dest => dest.PromotionAmount, opt => opt.MapFrom(src => src.PaidPromotionFee))
+                    .ForMember(dest => dest.PromotionDescription, opt => opt.MapFrom(src => src.Description))
+                    ;
+
+                cfg.CreateMap<Promotion,PromotionDTO>()
+                    .ForMember(dest => dest.PaidPromotionFee, opt => opt.MapFrom(src => src.PromotionAmount))
+                    .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.PromotionDescription))
+                    ;
 
                 cfg.CreateMap<Domain.Order, TradeOrderDTO>()
                       .ForMember(dest => dest.OrderRefundStatus, opt => opt.MapFrom(src => src.RefundStatus))

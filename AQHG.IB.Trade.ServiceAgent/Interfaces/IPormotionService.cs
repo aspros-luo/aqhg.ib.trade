@@ -1,0 +1,12 @@
+﻿using AQHG.IB.Trade.Application.DTOs;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using AQHG.IB.Trade.Application.DTOs.Promotion;
+
+namespace AQHG.IB.Trade.ServiceAgent.Interfaces
+{
+    public interface IPormotionService
+    {
+        Task<List<PromotionDTO>> GetPromotions(List<PostPromotionDTO> promotions);
+    }
+}

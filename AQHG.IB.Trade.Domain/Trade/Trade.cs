@@ -34,7 +34,8 @@ namespace AQHG.IB.Trade.Domain.Trade
         public Trade(long tradeId, long buyerId, string buyerNick, TradeModel tradeModel,
             List<Order> orders, TradeShippingAddress address,
             long shopId, string shopName, string globalId, int storeId, bool ownDelivery,
-            string memo = "")
+            List<Promotion.Promotion> promotions,
+            string memo = "" )
         {
             TradeId = tradeId;
             var order = orders[0];
@@ -60,6 +61,13 @@ namespace AQHG.IB.Trade.Domain.Trade
                 Payment += x.Payment;
                 PostFee += PostFee;
             });
+
+            if (promotions.Count > 0)
+            {
+                Payment -= promotions.Sum(p => p.PromotionAmount);
+                PaidPromotionFee = promotions.Sum(p => p.PromotionAmount);
+            }
+
             HasTaxFee = TaxFee != 0;
             HasPostFee = PostFee != 0;
             BuyerId = buyerId;
@@ -69,6 +77,7 @@ namespace AQHG.IB.Trade.Domain.Trade
             Status = TradeStatus.WaitBuyerPay;
             Orders = orders;
             ShippingAddress = address;
+            Promotions = promotions;
         }
 
         #region Properties
@@ -215,6 +224,15 @@ namespace AQHG.IB.Trade.Domain.Trade
         /// </summary>
         public decimal TaxFee { get; protected set; }
         /// <summary>
+        /// 平台或系统优惠金额
+        /// </summary>
+        public decimal DiscountFee { get; protected set; }
+        /// <summary>
+        /// 优惠劵金额
+        /// </summary>
+        public decimal PaidPromotionFee { get;protected set; }
+
+        /// <summary>
         /// 
         /// </summary>
         public decimal TaxPromotionFee { get; protected set; } = 0;
@@ -337,6 +355,7 @@ namespace AQHG.IB.Trade.Domain.Trade
         public virtual TradeShippingAddress ShippingAddress { get; protected set; }
         public virtual List<Order> Orders { get; protected set; }
         public virtual TradeContact Contact { get; protected set; }
+        public virtual List<Promotion.Promotion> Promotions { get; protected set; }
         #endregion
 
         //        /// <summary>

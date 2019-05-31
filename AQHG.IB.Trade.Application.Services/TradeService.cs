@@ -96,7 +96,9 @@ namespace AQHG.IB.Trade.Application.Services
             var buyerId = await _workContext.GetUserId();
             var shopId = await _workContext.Get<long>("shop_id");
             var tradeIds = new List<long>();
-            var trades = await _createTradeService.CreateTrade(createTrade);
+            var result = await _createTradeService.CreateTrade(createTrade);
+            if(!result.IsSuccess) return SubmitResult.Fail(result.Message);
+            var trades = (List<Domain.Trade.Trade>)result.Data;
             foreach (var trade in trades)
             {
                 tradeIds.Add(trade.Id);
@@ -333,7 +335,7 @@ namespace AQHG.IB.Trade.Application.Services
             //            {
             //                query = _tradeRepository.GetByDistributor(userId, tradeId);
             //            }
-            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x => x.Contact).FirstOrDefaultAsync();
+            var trade = await query.Include(x => x.Orders).Include(x => x.ShippingAddress).Include(x => x.Contact).Include(x=>x.Promotions).FirstOrDefaultAsync();
             var dto = Mapper.Map<TradeDetailDTO>(trade);
             if (dto != null)
             {
