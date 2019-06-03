@@ -120,7 +120,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
             var busClient = ServiceLocator.Instance.GetService<IBusClient>();
             var tradeRepository = ServiceLocator.Instance.GetService<ITradeRepository>();
             var commodityService = ServiceLocator.Instance.GetService<ICommodityService>();
-            var promotionService = ServiceLocator.Instance.GetService<IPromotionService>();
+//            var promotionService = ServiceLocator.Instance.GetService<IPromotionService>();
             var unitOfWork = ServiceLocator.Instance.GetService<IUnitOfWork>();
             var tradeIds = new List<long>();
 
@@ -132,11 +132,11 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
                     tradeIds.Add(trade.TradeId);
                     trade.PayWithTimeout();
                     //还原优惠券
-                    if (trade.Promotions.Count > 0)
-                    {
-                        var unlockPromotons = trade.Promotions.Select(promotion => new UnlockPromotionDTO() { CouponId = promotion.PromotionId.ToString(), UserId = trade.BuyerId }).ToList();
-                        await promotionService.UnlockPromotion(unlockPromotons);
-                    }
+//                    if (trade.Promotions.Count > 0)
+//                    {
+//                        var unlockPromotons = trade.Promotions.Select(promotion => new UnlockPromotionDTO() { CouponId = promotion.PromotionId.ToString(), UserId = trade.BuyerId }).ToList();
+//                        await promotionService.UnlockPromotion(unlockPromotons);
+//                    }
                     await unitOfWork.RegisterDirty(trade);
                 }
                 if (trades.Count > 0)
