@@ -127,7 +127,7 @@ namespace AQHG.IB.Trade.Application.Services
                             UsedTime = trade.GmtCreated,
                             UsedValue = promotion.PromotionAmount,
                             TradeNo = trade.TradeId,
-                            PayNo = trade.PayNo
+                            PayNo = ""
                         }).ToList();
                         await _promotionService.ConfirmPromotions(confirmPromotins);
                     }
