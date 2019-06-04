@@ -129,6 +129,7 @@ namespace AQHG.IB.Trade.Application.Services
                             TradeNo = trade.TradeId,
                             PayNo = ""
                         }).ToList();
+                        Console.WriteLine(JsonConvert.SerializeObject(confirmPromotins));
                         await _promotionService.ConfirmPromotions(confirmPromotins);
                     }
                     var totalAmount = trades.Sum(trade => trade.Payment);
