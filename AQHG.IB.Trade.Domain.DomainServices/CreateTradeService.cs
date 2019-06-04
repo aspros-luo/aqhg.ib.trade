@@ -27,17 +27,19 @@ namespace AQHG.IB.Trade.Domain.DomainServices
         private readonly IWorkContext _workContext;
         private readonly IUserService _userService;
         private readonly IPromotionService _pormotionService;
+        private readonly IShopService _shopService;
         public CreateTradeService(
             ICommodityService commodityService,
             ITradeRepository tradeRepository,
             IWorkContext workContext,
-            IUserService userService, IPromotionService pormotionService)
+            IUserService userService, IPromotionService pormotionService, IShopService shopService)
         {
             _commodityService = commodityService;
             _tradeRepository = tradeRepository;
             _workContext = workContext;
             _userService = userService;
             _pormotionService = pormotionService;
+            _shopService = shopService;
         }
 
         /// <summary>
@@ -133,10 +135,11 @@ namespace AQHG.IB.Trade.Domain.DomainServices
                     //                }
                     var shippingAddress = Mapper.Map<TradeShippingAddress>(createTrade.TradeShippingAddress);
                     //                    var contact = Mapper.Map<TradeContact>(createTrade.TradeContact);               
-
+                    var shopId = items.FirstOrDefault().ShopId;
+                    var shop = await _shopService.GetShopById(shopId);
                     var trade = new Trade.Trade(tradeId, buyerId, userNick, items.FirstOrDefault().TradeModel,
                         orders, shippingAddress,
-                        splitTrade.ShopId, splitTrade.ShopName, splitTrade.OuterTradeId,
+                        shopId, shop.ShopName, splitTrade.OuterTradeId,
                         0, createTrade.OwnDelivery, promotions, splitTrade.Memo);
                     trades.Add(trade);
                 }
