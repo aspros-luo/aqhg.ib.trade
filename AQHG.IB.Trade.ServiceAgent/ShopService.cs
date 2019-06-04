@@ -16,7 +16,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 
         public async Task<ShopDTO> GetShopByUser(long userId)
         {
-            return await $"{_serverUrl}/distribution.inside.shop.by-user.get?userId={userId}".WithClient(_flurlClient).GetJsonAsync<ShopDTO>();
+            return await $"{_serverUrl}/shop.inside.info.byuid.get?userId={userId}".WithClient(_flurlClient).GetJsonAsync<ShopDTO>();
         }
 
         public async Task<ShopDTO> GetShopByFans(long userId)
@@ -26,7 +26,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 
         public async Task<ShopDTO> GetShopById(long shopId)
         {
-            return await $"{_serverUrl}/distribution.inside.shop.get?shopId={shopId}".WithClient(_flurlClient).GetJsonAsync<ShopDTO>();
+            return await $"{_serverUrl}/shop.inside.info.byid.get?shopId={shopId}".WithClient(_flurlClient).GetJsonAsync<ShopDTO>();
         }
     }
 }
