@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AQHG.IB.DTOs.Item;
+using AQHG.IB.Trade.Application.DTOs;
 using AQHG.IB.Trade.ServiceAgent.Interfaces;
 using Newtonsoft.Json;
 
@@ -106,29 +107,18 @@ namespace AQHG.IB.Trade.Domain.DomainServices
 
                     //优惠券信息
                     var promotions = new List<Promotion.Promotion>();
+                    var promotionDtos =new List<PromotionDTO>();
                     if (splitTrade.Promotions.Count > 0)
                     {
                         splitTrade.Promotions.ForEach(p => p.UserId = buyerId);
-                        var promotionDtos = await _pormotionService.GetPromotions(splitTrade.Promotions);
-                        if (promotionDtos.Any(p => !p.Success)) return SubmitResult.Fail("优惠券不可用");
+                        promotionDtos = await _pormotionService.GetPromotions(splitTrade.Promotions);
+                        if (promotionDtos.Any(p => !p.Success)) return SubmitResult.Fail("优惠券不可用");                       
                         promotions = Mapper.Map<List<Promotion.Promotion>>(promotionDtos);
                     }
 
                     var items = await _commodityService.GetBySkuIds(splitTrade.Items.Select(x => x.SkuId).ToList());
                     if (items.Count <= 0) return SubmitResult.Fail("商品信息不存在");
-
-                    var orders = new List<Order>();
-                    foreach (var item in items)
-                    {
-                        var itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId);
-                        if (itemDto != null)
-                        {
-                            var order = new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.BrandName, item.OuterItemId, item.OuterSkuId, item.SellerId,
-                                item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num,
-                                item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0);
-                            orders.Add(order);
-                        }
-                    }
+                    var orders = (from item in items let itemDto = splitTrade.Items.FirstOrDefault(x => x.SkuId == item.SkuId) where itemDto != null let orderDiscountFee = promotionDtos.Count > 0 ? (from promotionDto in promotionDtos from promotionItem in promotionDto.PromotionItems where promotionItem.ItemId == item.ItemId select promotionItem.PaidPromotionFee).Sum() : 0m select new Order(tradeId, item.ItemId, item.SkuId, item.CatId, item.BrandId, item.BrandName, item.OuterItemId, item.OuterSkuId, item.SellerId, item.SellerNick, buyerId, userNick, item.Title, item.PicUrl, item.Price, itemDto.Num, item.PropertiesName, item.TaxFreePromise ? 0 : item.TaxRate, item.PostFee, item.ShippingType, 0, orderDiscountFee)).ToList();
 
                     //                if (items.Any(x => x.TradeModel == TradeModel.Bonded))
                     //                {

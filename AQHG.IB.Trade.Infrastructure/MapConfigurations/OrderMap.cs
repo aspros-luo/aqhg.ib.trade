@@ -36,6 +36,7 @@ namespace AQHG.IB.Trade.Infrastructure.MapConfigurations
             builder.Property(p => p.TaxRate).HasColumnName("tax_rate");
             builder.Property(p => p.TaxFee).HasColumnName("tax_fee");
             builder.Property(p => p.PostFee).HasColumnName("post_fee");
+            builder.Property(p => p.DiscountFee).HasColumnName("discount_fee");
             builder.Property(p => p.Payment);
             builder.Property(p => p.DivideOrderFee).HasColumnName("divide_order_fee");
             builder.Property(p => p.IsOversold).HasColumnName("is_oversold");

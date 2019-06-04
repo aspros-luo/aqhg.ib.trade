@@ -40,7 +40,7 @@ namespace AQHG.IB.Trade.Application.Services
         private readonly IPurchaseCartRepository _purchaseCartRepository;
         private readonly IPurchaseRepository _purchaseRepository;
         private readonly IUserService _userService;
-//        private readonly IPromotionService _pormotionService;
+        private readonly IPromotionService _promotionService;
 
         public TradeService(IUnitOfWork unitOfWork,
             ITradeRepository tradeRepository,
@@ -52,7 +52,9 @@ namespace AQHG.IB.Trade.Application.Services
             IWorkContext workContext,
             ILogisticsService logisticsService,
             IPurchaseCartRepository purchaseCartRepository,
-            IPurchaseRepository purchaseRepository, IUserService userService)
+            IPurchaseRepository purchaseRepository, 
+            IUserService userService,
+            IPromotionService promotionService)
         {
             _unitOfWork = unitOfWork;
             _commodityService = commodityService;
@@ -65,7 +67,7 @@ namespace AQHG.IB.Trade.Application.Services
             _purchaseCartRepository = purchaseCartRepository;
             _purchaseRepository = purchaseRepository;
             _userService = userService;
-//            _pormotionService = pormotionService;
+            _promotionService = promotionService;
             _busClient = busClient;
         }
 
@@ -113,6 +115,22 @@ namespace AQHG.IB.Trade.Application.Services
             {
                 if (await _unitOfWork.CommitAsync())
                 {
+                    //确认优惠券使用
+                    foreach (var trade in trades)
+                    {
+                        if (trade.Promotions.Count <= 0) continue;
+                        var confirmPromotins = trade.Promotions.Select(promotion => new ConfirmPromotionDTO
+                        {
+                            UserId = trade.BuyerId,
+                            ShopId = trade.ShopId,
+                            CouponId = promotion.PromotionId.ToString(),
+                            UsedTime = trade.GmtCreated,
+                            UsedValue = promotion.PromotionAmount,
+                            TradeNo = trade.TradeId,
+                            PayNo = trade.PayNo
+                        }).ToList();
+                        await _promotionService.ConfirmPromotions(confirmPromotins);
+                    }
                     var totalAmount = trades.Sum(trade => trade.Payment);
                     if (createTrade.IsFromCart)
                     {
@@ -142,8 +160,7 @@ namespace AQHG.IB.Trade.Application.Services
                 {
                     await _commodityService.UpdateInventory(x.ReductionBanlanceAndQuantity());
                 });
-                //                await _busClient.PublishAsync(new OperationLogModel { EntityId = string.Join(",", tradeIds), CurrentUserId = await _workContext.GetUserId(), Memo = "交易/订单数据持久化失败（创建交易时）", ErrorMsg = ex.Message });
-                return SubmitResult.Fail("创建交易异常");
+                return SubmitResult.Fail("创建交易异常"+ex.Message);
             }
         }
 

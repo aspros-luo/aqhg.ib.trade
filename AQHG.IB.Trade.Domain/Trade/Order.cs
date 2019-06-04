@@ -22,7 +22,7 @@ namespace AQHG.IB.Trade.Domain
         public Order(long tradeId, long itemId, long skuId, long catId, long brandId, string brandName, string outerItemId,
             string outerSkuId, long sellerId, string sellerNick, long buyerId, string buyerNick,
             string title, string picUrl, decimal price, int num, string propertiesName,
-            int taxRate, decimal postFee, ShippingType shippingType, long inventoryId)
+            int taxRate, decimal postFee, ShippingType shippingType, long inventoryId,decimal discountFee=0)
         {
             OrderId = long.Parse((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds  +""+ skuId + buyerId);
             TradeId = tradeId;
@@ -48,7 +48,8 @@ namespace AQHG.IB.Trade.Domain
             PostFee = postFee;
             TotalFee = Price * Num;
             TaxFee = Math.Truncate((TotalFee * (TaxRate / 10000m)) * 100) / 100;
-            Payment = TotalFee + TaxFee + PostFee;
+            DiscountFee = discountFee;
+            Payment = TotalFee + TaxFee + PostFee-DiscountFee;
             DivideOrderFee = Payment;
         }
 
@@ -174,6 +175,8 @@ namespace AQHG.IB.Trade.Domain
         /// 邮费
         /// </summary>
         public decimal PostFee { get; protected set; }
+
+        public decimal DiscountFee { get; set; }
 
         /// <summary>
         /// 订单实付金额。精确到2位小数，单位:元。如:200.07，表示:200元7分。

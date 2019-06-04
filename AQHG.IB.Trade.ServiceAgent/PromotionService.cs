@@ -29,10 +29,6 @@ namespace AQHG.IB.Trade.ServiceAgent
         {
             return await $"{_serverUrl}/promotion.ump.coupon.consume.log".WithClient(_flurlClient).PostJsonAsync(confirmPromotions).ReceiveJson<bool>();
         }
-
-        public async Task<bool> UnlockPromotion(List<UnlockPromotionDTO> unlockPromotions)
-        {
-            return await $"{_serverUrl}/promotion.ump.coupon.unlock".WithClient(_flurlClient).PostJsonAsync(unlockPromotions).ReceiveJson<bool>();
-        }
+      
     }
 }

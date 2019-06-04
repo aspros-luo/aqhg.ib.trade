@@ -11,6 +11,5 @@ namespace AQHG.IB.Trade.ServiceAgent.Interfaces
 
         Task<bool> ConfirmPromotions(List<ConfirmPromotionDTO> confirmPromotions);
 
-        Task<bool> UnlockPromotion(List<UnlockPromotionDTO> unlockPromotions);
     }
 }

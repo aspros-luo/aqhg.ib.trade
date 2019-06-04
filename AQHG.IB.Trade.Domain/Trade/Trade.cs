@@ -62,12 +62,6 @@ namespace AQHG.IB.Trade.Domain.Trade
                 PostFee += PostFee;
             });
 
-            if (promotions.Count > 0)
-            {
-                Payment -= promotions.Sum(p => p.PromotionAmount);
-                PaidPromotionFee = promotions.Sum(p => p.PromotionAmount);
-            }
-
             HasTaxFee = TaxFee != 0;
             HasPostFee = PostFee != 0;
             BuyerId = buyerId;
