@@ -27,7 +27,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 
         public async Task<bool> ConfirmPromotions(List<ConfirmPromotionDTO> confirmPromotions)
         {
-            return await $"{_serverUrl}/promotion.ump.coupon.consume.log".WithClient(_flurlClient).PostJsonAsync(confirmPromotions).ReceiveJson<bool>();
+            return await $"{_serverUrl}/promotion.ump.coupon.consume.logs".WithClient(_flurlClient).PostJsonAsync(confirmPromotions).ReceiveJson<bool>();
         }
       
     }
