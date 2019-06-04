@@ -9,7 +9,7 @@ namespace AQHG.IB.Trade.ServiceAgent.Interfaces
     {
         Task<List<PromotionDTO>> GetPromotions(List<PostPromotionDTO> promotions);
 
-        Task<bool> ConfirmPromotions(List<ConfirmPromotionDTO> confirmPromotions);
+        Task ConfirmPromotions(List<ConfirmPromotionDTO> confirmPromotions);
 
     }
 }
