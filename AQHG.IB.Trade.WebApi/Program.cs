@@ -15,7 +15,7 @@ namespace AQHG.IB.Trade.WebApi
         public const string TradeServiceName = "trade";
         public const string RefundServiceName = "refund";
         public const string Version = "v1";
-        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry();
+        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500"));
         public static IServiceRegistry ServiceRegistry;
 
         public static void Main(string[] args)
@@ -61,7 +61,7 @@ namespace AQHG.IB.Trade.WebApi
                 throw new Exception("can't get server ip address.");
             }
 
-            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(), ConsulNameResolution.HttpApi, IPAddress.Parse(ipAddress), 24532);
+            Program.ServiceRegistry = new ServiceRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")), ConsulNameResolution.HttpApi, IPAddress.Parse(ipAddress), 24532);
             Program.ServiceRegistry.AddHttpHealthCheck("health", 10)
                 .AddApiUrl(serviceName)
                 .WithDeregisterIfCriticalAfterMinutes(30)
