@@ -60,6 +60,7 @@ namespace AQHG.IB.Trade.Domain.Trade
                 TotalFee += x.TotalFee;
                 Payment += x.Payment;
                 PostFee += PostFee;
+                DiscountFee += x.DiscountFee;
             });
 
             HasTaxFee = TaxFee != 0;
