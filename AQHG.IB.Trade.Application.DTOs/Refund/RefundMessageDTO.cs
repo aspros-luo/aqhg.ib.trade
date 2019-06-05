@@ -14,5 +14,7 @@ namespace AQHG.IB.Trade.Application.DTOs
         public string OwnerNick { get; set; }
 
         public DateTime Created { get; set; }
+
+        public int MessageType { get; set; }
     }
 }

@@ -34,15 +34,7 @@ namespace AQHG.IB.Trade.Application.DTOs
         public decimal CommissionFee { get; set; }
 
         public long RefundId { get; set; }
-
-        /// <summary>
-        /// 是否首单
-        /// </summary>
-        public bool IsFirstOrder { get; set; } = false;
-
-        /// <summary>
-        /// 首单立减金额
-        /// </summary>
-        public decimal AllFirstOrderCommission { get; set; } = 0;
+        
+        public decimal Paymment { get; set; }
     }
 }
