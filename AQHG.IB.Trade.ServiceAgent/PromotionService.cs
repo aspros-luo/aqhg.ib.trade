@@ -11,7 +11,7 @@ namespace AQHG.IB.Trade.ServiceAgent
 {
    public class PromotionService: IPromotionService
     {
-        private readonly string _serverUrl = "http://127.0.0.1:9999/promotion/v1";
+        private readonly string _serverUrl = "http://127.0.0.1:19999/promotion/v1";
 //        private readonly string _serverUrl = "http://119.3.55.95:9070/promotion/v1";
         private static readonly IFlurlClient _flurlClient;
 
