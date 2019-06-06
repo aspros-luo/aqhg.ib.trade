@@ -19,7 +19,7 @@ namespace AQHG.IB.Trade.Hangfire.WebApi
     {
         public const string ServiceName = "trade_hangfire";
         public const string Version = "v1";
-        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500"));
+        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")));
         public static IServiceRegistry ServiceRegistry;
 
         public static void Main(string[] args)

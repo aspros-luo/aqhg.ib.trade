@@ -15,7 +15,7 @@ namespace AQHG.IB.Trade.WebApi
         public const string TradeServiceName = "trade";
         public const string RefundServiceName = "refund";
         public const string Version = "v1";
-        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500"));
+        public static readonly IConfigurationRegistry ConfigurationRegistry = new ConfigurationRegistry(new ConsulClient(cfg => cfg.Address = new Uri("http://localhost:18500")));
         public static IServiceRegistry ServiceRegistry;
 
         public static void Main(string[] args)
