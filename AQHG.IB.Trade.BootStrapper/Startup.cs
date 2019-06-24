@@ -28,8 +28,9 @@ using AQHG.Infrastructure.Common.Core;
 using AQHG.Infrastructure.Core;
 using AQHG.Infrastructure.Interfaces.Core;
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MySQL.Data.EntityFrameworkCore.Extensions;
+using MySql.Data.EntityFrameworkCore.Extensions;
 
 namespace AQHG.IB.Trade.BootStrapper
 {
